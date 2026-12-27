@@ -2,7 +2,7 @@
 projectType: 'projectHighlight'
 date: "2019-06"
 date2: "2022-06"
-lastUpdated: "2025-02"
+lastUpdated: "2026-12"
 title: "CicloMapa"
 minibio: "Democratizing the access to bicycle maps and of brazilian cities with open data."
 description: "Building an open platform to democratize access to bike maps of Brazilian cities in collaboration with two of the most urban mobility organizations in the country. We combined the power of the open and collaborative OpenStreetMap, simplifying and making it more beautiful and easy to use."
@@ -151,10 +151,6 @@ To build the UI, I chose [Ant Design](https://ant.design/), a high-quality open 
 
 For this project, I also wanted to try [Mapbox](https://www.mapbox.com/), an open map library built on top of OpenStreetMap. It offered much more flexibility and more advanced features compared with the Google Maps SDK I was used to. In addition, it was a pleasure using [Mapbox Studio](https://www.mapbox.com/mapbox-studio), their interactive map customization tool that enabled me lots of controls to be creative in designing our base map.
  
-```grid|1 
-![](./mapbox.png)
-``` 
-
 Beyond just customizing color palettes, the editor allows us to add new data layers, filter what we want to show, how, at what zoom level, and much more. When designing the points of interest layer, I created 2 hierarchy levels based on what are more "complex" data points.
 
 ```grid|1 
@@ -170,7 +166,7 @@ Beyond just customizing color palettes, the editor allows us to add new data lay
 With a very functional first version of the system up and running ahead of schedule I found myself with some extra time to _make it pop_. Based on all the process up to now I've devised some brand principles to start thinking on some visual directions:
 * **Serious** instead of playful, since we're dealing with important data that can impact how our cities and built. But we're not formal or academic, we want to be relatable, so we can speak to the masses.
 * **Assertive** and **trustworthy**: we're experienced specialists on cycling and technology.
-* **Collaborative**, **communal** and **educative**, since it's based on OpenStreetMap. -->
+* **Collaborative**, **communal** and **educative**, since it's based on OpenStreetMap.
 
 <!-- The main colors are dark because it gives a "data dashboard" vibe. It also resembles the aerial look of a cityscape at night, with the bike paths lighten up as if they were neon lights, which is pretty cool. The color palette is made of steps in a gradient from green to red representing the safety and "goodness" of the different typologies. These were optimized to the best visibility possible on both the dark map as well as available variation of a satellite map. -->
 
@@ -178,23 +174,15 @@ With a very functional first version of the system up and running ahead of sched
 
 The brand language draws inspiration from the night view of a city through an airplane window: the streets are glowing with vibrant colors like neon strips. The dark theme helps the data pop, while giving a sentiment of a technical tool.
 
-```grid|1
-![](./brand.png)
-```
-
 ## Designing the map
 
 With the typography and basic palette set, I started customizing the Mapbox base map and the Ant Design components to match the style. Mapbox Studio is a formidable tool with very advanced features for customizing the interactive map that'd be used as the base layer, going way beyond colors and line widths to advanced data filters.
-
-<!-- ```grid|1
-![](./logo.png) 
-``` -->
 
 <jumbo>
     <img src="./finalsp.png"/>
 </jumbo>
 
-
+ 
 # Features highlights
 
 ## Interactive map
@@ -205,8 +193,8 @@ The map is fully interactive, and I focused on offering a seamless experience fo
     <video autoPlay controls loop width="100%" type="video/mp4">
         <source src="./ciclomapa.mp4" type="video/mp4">
     </video> 
-</video-container>
-
+</video-container> 
+ 
 ## Interactive and educative filters
 
 Some nice little interaction details are the tooltips on the layers filters. They help educate the user about what each layer type is about.
@@ -217,7 +205,7 @@ Some nice little interaction details are the tooltips on the layers filters. The
     </video> 
 </video-container>
  
-## Custom tooltips 
+<!-- ## Custom tooltips 
 
 The bike paths have a special, colorful tooltip. On the bottom, buttons invite the user to quickly edit that data in the OSM official website, or to leave a comment inside CicloMapa.
  
@@ -236,15 +224,11 @@ Tooltips for points of interest have more details, which were curated from the s
 ```grid|2
 ![](./tooltip2.png) 
 ![](./tooltip3.png) 
-```
+``` -->
 
 <jumbo caption="Final version of the UI and map style.">
     <img src="./finalrj.png"/> 
 </jumbo>
-
-<!-- <jumbo caption="The variation with satellite imagery as the base map. It was important that the color palette worked for both scenarios. The images were processed to have reduced brightness and saturation to better keep contrast with the UI.">
-    <img src="./... .png"/>
-</jumbo>  -->
 
 
 
@@ -252,13 +236,10 @@ Tooltips for points of interest have more details, which were curated from the s
 
 I was also responsible for designing social media posts highlighting the different features. These included posts on Instagram, Facebook, Linkedin, and Twitter. Although outside my comfort zone, it was fun being able to hone my skills with graphic design, which is not my main strength and I rarely have opportunity to do as a Product Designer inside the companies I've worked.
 
-```grid|1
-![](./banner.png)
-```
+<jumbo caption="Final version of the UI and map style.">
+    <img src="./arts.png"/> 
+</jumbo>
 
-```grid|1
-![](./arts.png)
-```
 
  
 # Results
@@ -276,8 +257,8 @@ CicloMapa also had accepted presentations at important conferences, such as [FOS
 <results-banner
     data='{
         "brazilian cities accessed": "737",
-        "users / month": "400",
-        "pageviews total": "700,000",
+        "users / month": "1,700",
+        "pageviews total": "940,000",
         "avg user rating": "4.4/5"
     }'>
 </results-banner>
