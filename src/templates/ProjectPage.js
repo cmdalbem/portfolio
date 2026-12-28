@@ -258,7 +258,7 @@ class ProjectPage extends React.Component {
         </div> 
 
       {/* Other projects */}
-      <div className="flex flex-column bg-near-white mt6 nl6-ns nr6-ns ph6-ns ph3 pb6 relative z-2">
+      <div className="flex flex-column bg-near-white mt6 nl5-ns nr5-ns nl4-m nr4-m ph5-ns ph4-m ph3 pb6 relative z-2">
           {
             (previous || next) &&
             <div className="w-100 tc f2 mv6">
