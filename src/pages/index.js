@@ -1,6 +1,14 @@
 import React from 'react'
-import { graphql } from 'gatsby'
+import { graphql, Link } from 'gatsby'
 import { GatsbyImage, getImage, StaticImage } from 'gatsby-plugin-image'
+
+import revolutAtmCover from './revolut-atm/cover.png'
+import additionalCardsCover from './additional-cards/cover.png'
+import shuffleCover from './shuffle/cover.png'
+import vtexDesignSystemCover from './vtex-design-system/cover.png'
+import ciclomapaCover from './ciclomapa/cover.png'
+import photographyCover from './photography/cover.png'
+import bananaPancakesCover from '../images/banana-pancakes.jpg'
 
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
@@ -41,6 +49,30 @@ function AnimatedHeader(props) {
 }
 
 class IndexPage extends React.Component {
+  bioCursorTagRef = React.createRef()
+
+  showBioCursorTag = (event) => {
+    if (isMobile) return;
+    const tag = this.bioCursorTagRef.current;
+    if (!tag) return;
+    tag.textContent = event.currentTarget.getAttribute('data-title');
+    tag.style.backgroundColor = event.currentTarget.getAttribute('data-color');
+    tag.style.opacity = '1';
+    this.moveBioCursorTag(event);
+  }
+
+  moveBioCursorTag = (event) => {
+    const tag = this.bioCursorTagRef.current;
+    if (!tag || tag.style.opacity !== '1') return;
+    tag.style.transform = `translate(${event.clientX + 16}px, ${event.clientY + 18}px)`;
+  }
+
+  hideBioCursorTag = () => {
+    const tag = this.bioCursorTagRef.current;
+    if (!tag) return;
+    tag.style.opacity = '0';
+  }
+
   render() {
     let posts = sortPosts(this.props.data.allMarkdownRemark.edges);
     posts = posts.filter(p => !p.node.frontmatter.isHidden);
@@ -140,6 +172,89 @@ class IndexPage extends React.Component {
               ]}/> 
           </HomeSection> */}
 
+
+          <HomeSection title="About me" fullScreen> 
+            <div className="f2-ns f4 lh-copy fw4 dark-gray measure">
+              <Reveal effect="slideUp" duration={2000} big>
+                  <p>
+                    With the products I shipped, I impacted the lives of millions of people by{' '}
+                    <Link to="/revolut-atm/" className="bio-project-link link" style={{ '--bio-project-color': '#5A5EE9' }} data-title="Revolut's ATMs" data-color="#5A5EE9" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={revolutAtmCover} alt="" />
+                        &nbsp;revolutionizing
+                      </span>
+                      {' '} ATM design
+                    </Link>
+                    ,{' '}
+                    <Link to="/additional-cards/" className="bio-project-link link" style={{ '--bio-project-color': '#820ad1' }} data-title="Nubank's Additional Cards" data-color="#820ad1" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={additionalCardsCover} alt="" />
+                        &nbsp;simplifying
+                      </span>
+                      {' '}their financial lives
+                    </Link>
+                    ,{' '}
+                    <Link to="/shuffle/" className="bio-project-link link" style={{ '--bio-project-color': '#820ad1' }} data-title="Nubank's Customer Support Platform" data-color="#820ad1" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={shuffleCover} alt="" />
+                        &nbsp;making
+                      </span>
+                      {' '}customer support faster and more humane
+                    </Link>
+                    ,{' '}
+                    <Link to="/vtex-design-system/" className="bio-project-link link" style={{ '--bio-project-color': '#f71b62' }} data-title="VTEX Design System" data-color="#f71b62" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={vtexDesignSystemCover} alt="" />
+                        &nbsp;scaling
+                      </span>
+                      {' '}e-commerces 
+                    </Link>
+                    , and{' '}
+                    <Link to="/ciclomapa/" className="bio-project-link link" style={{ '--bio-project-color': '#4EA76F' }} data-title="CicloMapa" data-color="#4EA76F" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={ciclomapaCover} alt="" />
+                        &nbsp;fostering
+                      </span>
+                      {' '}urban cycling
+                    </Link>.
+                  </p>
+              </Reveal>
+              <div ref={this.bioCursorTagRef} className="bio-cursor-tag" aria-hidden="true" />
+              <Reveal effect="slideUp" duration={2000} big>
+                  <p>
+                    In my free time, other than building stuff, I like{' '}
+                    <Link to="/photography/" className="bio-project-link link" style={{ '--bio-project-color': '#C46B45' }} data-title="Photography" data-color="#C46B45" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
+                      <span className="bio-project-keep">
+                        <img src={photographyCover} alt="" />
+                        &nbsp;taking
+                      </span>
+                      {' '}pictures
+                    </Link>
+                    , playing 🎹 music, and enjoying ☕ specialty coffee with {' '}
+                    <a
+                      className="bio-project-link link"
+                      style={{ '--bio-project-color': '#C4843A' }}
+                      data-title="Banana pancakes"
+                      data-color="#C4843A"
+                      href="https://photos.app.goo.gl/XvKqB3ZJCBAsBUbs8"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onMouseEnter={this.showBioCursorTag}
+                      onMouseMove={this.moveBioCursorTag}
+                      onMouseLeave={this.hideBioCursorTag}
+                    >
+                      <span className="bio-project-keep">
+                        <img src={bananaPancakesCover} alt="" />
+                        &nbsp;banana
+                      </span>
+                      {' '}pancakes
+                    </a>.
+                  </p>
+              </Reveal>
+            </div>
+          </HomeSection>
+          
+
           <HomeSection title="Projects" fullScreen
             description="The stories behind some of the work I've done for businesses and other clients.">
             <Projects posts={projectsHighlights}/> 
@@ -152,21 +267,6 @@ class IndexPage extends React.Component {
             <Projects mini miniColumns={3} posts={personal} />
           </HomeSection> 
 
-          <HomeSection title="About me" fullScreen> 
-            <div className="f2-ns f4 lh-title fw4 dark-gray measure">
-              <Reveal effect="slideUp" duration={2000} big>
-                  <p className="text-gradient-clip">
-                    With the products I shipped, I impacted the lives of millions of people by <span className='ttext'>simplifying</span> their financial lives, <span className='ttext'>streamlining efficient and humane</span> customer support, <span className='ttext'>scaling</span> some of Brazil's largest e-commerces, and fostering urban cycling <span className='ttext'>making cities more livable and sustainable</span>.
-                  </p>
-              </Reveal>
-               <Reveal effect="slideUp" duration={2000} big>
-                  <p className="text-gradient-clip">
-                    I work solving complex problems by <span className='ttext'>coding and designing</span> user-centric, elegant and strategic solutions, from interfaces to systems. More than anything I'm a builder, passionate about <span className='ttext'>making ideas come to life</span> and <span className='ttext'>sharing</span> the process and learnings along the way.
-                  </p>
-              </Reveal>
-            </div>
-          </HomeSection>
-          
           {/* <HomeSection title="Experience">
             <Experience />
           </HomeSection> */}
