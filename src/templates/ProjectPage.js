@@ -140,7 +140,7 @@ class ProjectPage extends React.Component {
               <Reveal effect="clipIn" duration={2000}>
                 {
                   post.frontmatter.cover ?
-                    <GatsbyImage image={getImage(post.frontmatter.cover)} alt="" />
+                    <GatsbyImage image={getImage(post.frontmatter.cover)} alt="" loading="eager" />
                     :
                     <div className="w-100 h5 pv7 bg-silver"></div>
                 }
