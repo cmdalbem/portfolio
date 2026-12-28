@@ -59,7 +59,7 @@ class IndexPage extends React.Component {
     }
 
     return (
-      <Layout>
+      <Layout location={this.props.location}>
         <BrowserView>
           <LorenzSketchLoader />
         </BrowserView>

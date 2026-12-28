@@ -13,7 +13,7 @@ import { ThemeProvider } from './ThemeContext'
 import './tachyons.min.css'
 import './layout.css'
 
-const Layout = ({ children }) => (
+const Layout = ({ children, location }) => (
   <StaticQuery
     query={graphql`
       query SiteTitleQuery {
@@ -26,7 +26,9 @@ const Layout = ({ children }) => (
     `}
     render={data => {
       let isHome = true;
-      if (typeof window !== `undefined`) {
+      if (location && location.pathname) {
+        isHome = location.pathname === '/';
+      } else if (typeof window !== `undefined`) {
         isHome = window.location.pathname === '/';
       }
 
@@ -35,13 +37,15 @@ const Layout = ({ children }) => (
       return (
         <ThemeProvider>
           <div className="parallax">
-            <DotGrid 
-              dotSize={1}
-              columns={12}
-              opacity={0.5}
-              blendMode="difference"
-              className={isHome ? "dot-grid--offset" : ""}
-            />
+            {isHome &&
+              <DotGrid 
+                dotSize={1}
+                columns={12}
+                opacity={0.5}
+                blendMode="difference"
+                className="dot-grid--offset"
+              />
+            }
             
             <Helmet>
               <html lang="en"/>
