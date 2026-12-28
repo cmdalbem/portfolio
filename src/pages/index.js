@@ -1,6 +1,6 @@
 import React from 'react'
 import { graphql } from 'gatsby'
-import Img from "gatsby-image"
+import { GatsbyImage, getImage } from 'gatsby-plugin-image'
 
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
@@ -85,10 +85,10 @@ class IndexPage extends React.Component {
             {/* <div className="w-40-ns"> */}
             <div className="relative vh-75 w-100">  
               {/* <MobileView>
-                <Img
+                <GatsbyImage
                   style={{position: 'absolute'}}
                   className="profilePicture top-0-ns right-0-ns h-100-ns h-75 mt5-ns mt6 w-100 w-40-ns"
-                  fluid={this.props.data.file.childImageSharp.fluid}
+                  image={getImage(this.props.data.file)}
                   alt="Back of a man walking through a hiking path with silhouettes of mountains in the background. I like mountains because they offer great insights about life in general. Like: we're never quite sure of how tall are the mountains just over the ones that are nearest to us, all we have to do is keep climbing and taking care of our own pair of legs."
                 />
               </MobileView> */}
@@ -219,14 +219,7 @@ export const pageQuery = graphql`
          query {
            file(relativePath: {regex: "\/.*selfie.png\/"}) {
             childImageSharp {
-              fluid {
-                src
-                srcSet
-                base64
-                aspectRatio
-                originalImg
-                sizes  
-              }
+              gatsbyImageData(placeholder: BLURRED, layout: CONSTRAINED)
             }
           },
            allMarkdownRemark(sort: { fields: [frontmatter___date], order: DESC }) {
@@ -249,14 +242,11 @@ export const pageQuery = graphql`
                    color
                    cover { 
                       childImageSharp {
-                        fluid(maxWidth: 2280) {
-                          src
-                          srcSet
-                          base64
-                          aspectRatio
-                          originalImg
-                          sizes  
-                        }
+                        gatsbyImageData(
+                          width: 2280
+                          placeholder: BLURRED
+                          layout: CONSTRAINED
+                        )
                       }
                     }
                  }
