@@ -79,6 +79,7 @@ module.exports = {
             options: {
               maxWidth: 2280,
               quality: 100,
+              withWebp: true,
               linkImagesToOriginal: true,
               showCaptions: true,
               // markdownCaptions: true,

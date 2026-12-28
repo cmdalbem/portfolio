@@ -1,6 +1,6 @@
 import React from 'react'
 import { graphql } from 'gatsby'
-import { GatsbyImage, getImage } from 'gatsby-plugin-image'
+import { GatsbyImage, getImage, StaticImage } from 'gatsby-plugin-image'
 
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
@@ -172,7 +172,14 @@ class IndexPage extends React.Component {
           </HomeSection> */}
 
           <Reveal effect="slideUp" duration={2000} big>
-            <img src={'/speaking.png'} alt="" />
+            <StaticImage
+              src="../images/speaking.png"
+              alt=""
+              placeholder="blurred"
+              layout="constrained"
+              width={1280}
+              className="w-100"
+            />
           </Reveal>
            
           <HomeSection 
