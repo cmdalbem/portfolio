@@ -1,11 +1,11 @@
 ---
 projectType: 'projectHighlight'
 date: "2019-06"
-date2: "2022-06"
+date2: "Now"
 lastUpdated: "2026-12"
 title: "CicloMapa"
-minibio: "Democratizing the access to bicycle maps and of brazilian cities with open data."
-description: "Building an open platform to democratize access to bike maps of Brazilian cities in collaboration with two of the most urban mobility organizations in the country. We combined the power of the open and collaborative OpenStreetMap, simplifying and making it more beautiful and easy to use."
+minibio: "Building the biggest platform for cycling data in Brazil with open data."
+description: "Brazil's biggest open platform for bike maps, built to make cycling infrastructure easier to find and use in cities across the country. We made it with two of Brazil's main urban mobility organizations, starting from OpenStreetMap's open data and making it simpler, clearer, and more approachable."
 tags: ['design','front-end','product management','branding']
 cover: './cover.png'
 # hover: '/covers/ciclomapa.gif'
@@ -18,13 +18,17 @@ liveLink: 'https://ciclomapa.app/'
 
 Today in Brazil, we face the immense challenge of not having data on the cycling infrastructure available in our cities, which makes it very hard to paint a clear picture of our reality and measure the opportunities and impacts to society of improving urban mobility.
 
-## Strong partners 
+
+<video-container> 
+    <iframe width="5" height="4" src="https://www.youtube.com/embed/ff86sue_7ic?si=mXvNdx5k_HW5eSLB&amp;controls=0" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    <figcaption>
+        Made with my good friends from <a href="https://kal-motion.com/">kal-motion.com</a>
+    </figcaption>
+</video-container>
 
 I've teamed up with [UCB (Brazil Cyclists Union)](https://uniaodeciclistas.app/) and [ITDP (Transport and Development Policy Institute)](https://itdpbrasil.org/), two of the most relevant civil society organizations in Brazil for cycling and urban mobility. We set to design and build the first unified platform of cycling maps, encompassing the entirety of the country's cities.
 
-  
-## Open data
- 
+   
 This project leveraged the data and collaborative nature of [OpenStreetMap (OSM)](https://www.openstreetmap.org/), a huge global initiative, like a Wikipedia of maps. I’ve created an open-source web application, free and accessible from any computer or smartphone, aimed at the average citizen who doesn’t know their city’s bike paths and researchers, who now have easy access to data in an unprecedented scale.
  
 
@@ -70,7 +74,7 @@ I started understanding the main types of bike paths, how they appear in Brazili
 
 ## Making sense of information
 
-I used this spreadsheet to organize the information architecture, documenting how we'd model the data filters, including labels, textual descriptions, and visual representations of data.
+Our first prototype was a spreadsheet: using it collaboratively organize the information architecture, documenting how we'd model the data filters, including labels, textual descriptions, and visual representations of data.
 
 <jumbo> 
     <img src="./layers.png"/>
@@ -80,7 +84,7 @@ I used this spreadsheet to organize the information architecture, documenting ho
 ![](./types.png "The main types of bike paths and their respective location in the quality and safety gradient.")
 ``` -->
 
-## Benchmark learnings
+## Benchmarks
 
 I did a deep dive into everything available on the market, from other map-based web apps to some PDF cycling maps from cities worldwide. At this step, we validated that our solution seemed to be innovative and unique since there didn’t seem to exist anything precisely like it. Still, we found intersections with existing solutions that gave us inspiration and new ideas on how to solve the problems. We learned that:
 * Solutions based on OSM are very technical and hard to use, and none had clear instructions about the collaborative dimension and how to contribute to the mapping.
@@ -106,7 +110,7 @@ From these insights I facilitated workshops for brainstorming and prioritizing t
 
 ## Low-fidelity 
 
-It was important to start with a [low-fidelity Figma prototype](https://www.figma.com/proto/QjH5j2kdQnN1iUZCYxjNsDwt/CicloMapa?node-id=363%3A113&viewport=-3270%2C2793%2C0.45554399490356445&scaling=scale-down-width) to validate the main features and visual hierarchy without putting on the table discussions on visuals—at least for now. Although it looks very different from the final version, the overall experience didn’t change much! We validated this prototype with potential users we started gathering on a small mapping enthusiasts community on Telegram.
+I started with a [low-fidelity Figma prototype](https://www.figma.com/proto/QjH5j2kdQnN1iUZCYxjNsDwt/CicloMapa?node-id=363%3A113&viewport=-3270%2C2793%2C0.45554399490356445&scaling=scale-down-width) to validate the main features and visual hierarchy without putting on the table discussions on visuals yet. Although it looks very different from the final version, the overall experience didn’t change much! We validated this prototype with potential users we started gathering on a small mapping enthusiasts community on Telegram.
 
 <!-- ```grid|1
 ![](./references.png)
@@ -124,13 +128,12 @@ It was important to start with a [low-fidelity Figma prototype](https://www.figm
 
 With the references in mind and the well-defined typologies, I started sketching different ways to lay out these features on the screen. The concept always was to have the map as the main thing. Second, came the current city in focus, and third, the complementary UI elements to control the map, such as typology filters, address search field, “about” link, and the small but essential data download button.
 
-<jumbo caption="A simplified view of how the webapp is composed by 3 layers: the Mapbox interactive base map, the OSM data and the UI for controls and metrics. ">
-    <img src="./tech.png"/>   
-</jumbo>
+
 
 ## Prototyping with code
 
 At this point I was iterating on the prototype and validating with the community. However quickly I realized that such a complex interactive product, with all its interactions and microinteractions would be hard to validate solely on Figma prototypes. So, as soon as we had the basic features and mechanics set, I started moving to code.
+
 
 
 # Implementation
@@ -141,9 +144,9 @@ As the only developer on the team, it’s always a challenge to separate the eng
 
 The overall system architecture passed by many iterations. I started with straightforward ones to test concepts concerning the [OSM Overpass API](https://wiki.openstreetmap.org/wiki/Overpass_API). I slowly added more complexity to mitigate the problems we saw, getting feedback from the stakeholders and our user community and always aiming to improve the user experience.
 
-```grid|1
-![](./arch.png)
-```
+<jumbo caption="A simplified view of how the webapp is composed by 3 layers: the Mapbox interactive base map, the OSM data and the UI for controls and metrics. ">
+    <img src="./tech.png"/>   
+</jumbo>
 
 ## Exploring new technology
 
@@ -234,7 +237,7 @@ Tooltips for points of interest have more details, which were curated from the s
 
 # Marketing assets
 
-I was also responsible for designing social media posts highlighting the different features. These included posts on Instagram, Facebook, Linkedin, and Twitter. Although outside my comfort zone, it was fun being able to hone my skills with graphic design, which is not my main strength and I rarely have opportunity to do as a Product Designer inside the companies I've worked.
+This project required designing lots of assets for social media posts and the recently created PlayStore listing. Although outside my comfort zone, it was fun being able to hone my skills with graphic design which I rarely have the opportunity to do inside the companies I've worked.
 
 <jumbo caption="Final version of the UI and map style.">
     <img src="./arts.png"/> 
@@ -256,9 +259,9 @@ CicloMapa also had accepted presentations at important conferences, such as [FOS
 
 <results-banner
     data='{
-        "brazilian cities accessed": "737",
-        "users / month": "1,700",
-        "pageviews total": "940,000",
+        "cities viewed": "1051",
+        "avg users / month": "1,700",
+        "total pageviews": "940,000",
         "avg user rating": "4.4/5"
     }'>
 </results-banner>

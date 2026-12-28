@@ -164,6 +164,20 @@ export function markdownRenderer(isFullWidth) {
             figcaption: props => (
                 <figcaption className="mt2 f6 dark-gray">{props.children}</figcaption>
             ),
+            div: props => {
+                const className = props.className;
+                const isIframeWrapper = Array.isArray(className)
+                    ? className.includes('gatsby-resp-iframe-wrapper')
+                    : className === 'gatsby-resp-iframe-wrapper';
+                if (isIframeWrapper) return props.children;
+                return <div {...props} />;
+            },
+            iframe: props => (
+                <iframe
+                    {...props}
+                    style={{ width: '100%', aspectRatio: '5 / 4', border: 0, display: 'block' }}
+                />
+            ),
             code: props => (
                 <code className="f6 bg-light-gray ph2">{props.children}</code>
             ),
