@@ -227,13 +227,6 @@ export function markdownRenderer(isFullWidth) {
                     </p>
                 )
             },
-            "ai-disclaimer": props => {
-                return (
-                    <p className={`mv6 ${defaultMargins} i gray`}>
-                        This case study leveraged generative AI technologies to help extract key insights from years of extensive project documentation I created. It also helped me suggesting improvements to the writing. All AI-generated content was thoroughly reviewed and manually edited before publishing.
-                    </p>
-                )
-            },
             "insights": props => {
                 const { title, subtitle, items } = props;
                 

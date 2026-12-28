@@ -395,8 +395,6 @@ And, of course, we're utterly happy with the several heart-warming user feedback
 </jumbo>
 
 
-<ai-disclaimer></ai-disclaimer>
-
 # See more
  
 <links-list
