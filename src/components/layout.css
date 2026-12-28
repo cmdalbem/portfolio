@@ -40,7 +40,8 @@ html {
 
   /* --red: #F52D2D; */
   --red: #ED4934;
-  --orange: #FF8559;
+  --orange: #ed3434;
+  /* --orange: #FF8559; */
   --orange-light: hsl(27, 100%, 80%);
   --blue: #1B9393;
   --blue-light: hsl(180, 75%, 80%);
@@ -402,8 +403,41 @@ ol li:before {
   animation: animatedGradient 1500ms infinite linear;
 }  */
 .text-gradient-clip {
-  background-image: -webkit-linear-gradient(90deg, var(--dark-gray) 10%, var(--orange), var(--dark-gray) 90%);
-} 
+  background-image: -webkit-linear-gradient(90deg, var(--dark-gray), var(--orange) 50%);
+}
+.bio-project-link,
+.bio-project-link:hover,
+.bio-project-link:focus {
+  color: inherit;
+  transition: none;
+}
+.bio-project-link:hover,
+.bio-project-link:focus {
+  color: var(--bio-project-color);
+}
+.bio-project-keep {
+  white-space: nowrap;
+}
+.bio-project-link img {
+  height: 1em;
+  width: auto;
+  margin: 0;
+  vertical-align: -0.12em;
+}
+.bio-cursor-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: white;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
 /* .bg-gradient {
   background: -webkit-linear-gradient(0deg, #F5882D, #F52D2D);
 } 
@@ -701,7 +735,8 @@ button {
 /* @media (prefers-color-scheme:dark) { */
   body.dark {
     --red: #ED4934;
-    --orange: hsl(27, 100%, 55%);
+    /* --orange: hsl(27, 100%, 55%); */
+    --orange: #ED4934;
     --orange-light: hsl(27, 100%, 80%);
     /* --blue: #1B9393; */
     /* --blue-light: hsl(180, 75%, 80%); */
@@ -753,6 +788,16 @@ button {
   width: 100%;
   height: 120vh;
   z-index: -1;
+}
+#lorenz-container::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28vh;
+  background: linear-gradient(to bottom, transparent, var(--bg-color));
+  pointer-events: none;
 }
 
 
