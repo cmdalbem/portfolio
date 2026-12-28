@@ -731,6 +731,14 @@ button {
   max-width: none !important;
 }
 
+/* Keep wide case-study images inside the padded column instead of
+   stretching the page and creating a horizontal scrollbar. */
+.gatsby-resp-image-wrapper,
+.gatsby-resp-image-background-image,
+.gatsby-resp-image-image {
+  max-width: 100% !important;
+}
+
 /* Dark Mode*/
 /* @media (prefers-color-scheme:dark) { */
   body.dark {
