@@ -2,7 +2,7 @@ import React from 'react'
 import Helmet from 'react-helmet'
 
 import { Link,graphql } from 'gatsby'
-import Img from "gatsby-image"
+import { GatsbyImage, getImage, getSrc } from 'gatsby-plugin-image'
 
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
@@ -60,7 +60,7 @@ class ProjectPage extends React.Component {
 
           <meta property="og:title" content={post.frontmatter.title}/>
           <meta property="og:description" content={post.frontmatter.description}/>
-          <meta property="og:image" content={'https://www.cristianodalbem.com' + post.frontmatter.cover.childImageSharp.fluid.src}/>
+          <meta property="og:image" content={'https://www.cristianodalbem.com' + getSrc(post.frontmatter.cover)}/>
           <meta property="og:url" content={'https://www.cristianodalbem.com' + post.fields.slug}/>
           <meta property="og:type" content="website"/>
 
@@ -140,7 +140,7 @@ class ProjectPage extends React.Component {
               <Reveal effect="clipIn" duration={2000}>
                 {
                   post.frontmatter.cover ?
-                    <Img fluid={post.frontmatter.cover.childImageSharp.fluid} alt="" />
+                    <GatsbyImage image={getImage(post.frontmatter.cover)} alt="" />
                     :
                     <div className="w-100 h5 pv7 bg-silver"></div>
                 }
@@ -331,14 +331,11 @@ export const pageQuery = graphql`
                fullWidth
                cover {
                   childImageSharp {
-                    fluid(maxWidth: 2280) {
-                      src
-                      srcSet
-                      base64
-                      aspectRatio
-                      originalImg
-                      sizes  
-                    }
+                    gatsbyImageData(
+                      width: 2280
+                      placeholder: BLURRED
+                      layout: CONSTRAINED
+                    )
                   }
                 }
              }

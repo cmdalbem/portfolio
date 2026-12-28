@@ -6,13 +6,13 @@
   "dependencies": {
     "bluebird": "^3.7.2",
     "gatsby": "^5.16.2",
-    "gatsby-image": "^3.11.0",
     "gatsby-plugin-catch-links": "^5.16.1",
     "gatsby-plugin-dark-mode": "^1.1.2",
     "gatsby-plugin-google-analytics": "^5.16.1",
     "gatsby-plugin-google-fonts": "^1.0.1",
     "gatsby-plugin-google-tagmanager": "^5.16.1",
     "gatsby-plugin-hotjar": "^1.2.1",
+    "gatsby-plugin-image": "^3.16.1",
     "gatsby-plugin-manifest": "^5.17.0",
     "gatsby-plugin-offline": "^6.16.1",
     "gatsby-plugin-react-helmet": "^6.16.1",
@@ -37,9 +37,9 @@
     "react-helmet": "^6.1.0",
     "react-p5": "^1.4.1",
     "react-reveal": "^1.2.2",
-    "three": "^0.170.0",
     "react-scrollspy": "^3.4.3",
-    "rehype-react": "^7.2.0"
+    "rehype-react": "^7.2.0",
+    "three": "^0.170.0"
   },
   "keywords": [
     "gatsby"

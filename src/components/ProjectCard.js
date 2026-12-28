@@ -1,6 +1,6 @@
 import React from 'react'
 import { Link } from 'gatsby'
-import Img from "gatsby-image"
+import { GatsbyImage, getImage } from 'gatsby-plugin-image'
 
 import { isMobile } from 'react-device-detect';
 import { formatDate, ROLES_MAP, capitalize } from '../components/utils.js'
@@ -34,8 +34,8 @@ class ProjectCard extends React.Component {
                 onMouseLeave={() => this.setState({hover: isMobile ? false : false})}
             >
                 <div className={"db br2 project-card--cover overflow-hidden " + (mini ? "w-100-ns w-50 h-100 aspect-ratio-ns aspect-ratio--16x9-ns" : "w-100 aspect-ratio aspect-ratio--16x9")}>
-                    <Img
-                        fluid={post.frontmatter.cover.childImageSharp.fluid}
+                    <GatsbyImage
+                        image={getImage(post.frontmatter.cover)}
                         className={`w-100  ${isShowHover ? 'dn' : ''}`}
                         alt=""/>
                     

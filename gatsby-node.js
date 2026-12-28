@@ -42,14 +42,11 @@ exports.createPages = ({ graphql, actions }) => {
                     tags
                     cover {
                       childImageSharp {
-                        fluid(maxWidth: 2280) {
-                          src
-                          srcSet
-                          base64
-                          aspectRatio
-                          originalImg
-                          sizes
-                        }
+                        gatsbyImageData(
+                          width: 2280
+                          placeholder: BLURRED
+                          layout: CONSTRAINED
+                        )
                       }
                     }
                   }
