@@ -181,9 +181,9 @@ class IndexPage extends React.Component {
                     <Link to="/revolut-atm/" className="bio-project-link link" style={{ '--bio-project-color': '#5A5EE9' }} data-title="Revolut's ATMs" data-color="#5A5EE9" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
                       <span className="bio-project-keep">
                         <img src={revolutAtmCover} alt="" />
-                        &nbsp;revolutionizing
+                        &nbsp;rethinking
                       </span>
-                      {' '} ATM design
+                      {' '} the UX of ATMs
                     </Link>
                     ,{' '}
                     <Link to="/additional-cards/" className="bio-project-link link" style={{ '--bio-project-color': '#820ad1' }} data-title="Nubank's Additional Cards" data-color="#820ad1" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
