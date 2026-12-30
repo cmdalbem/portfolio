@@ -253,7 +253,7 @@ class ProjectPage extends React.Component {
         {/* Content */}
         <div className="flex flex-column center relative">
           <div className={baseType}>
-            { markdownRenderer(post.frontmatter.fullWidth)(post.htmlAst) }
+            { markdownRenderer(post.frontmatter.fullWidth, post.fields.slug)(post.htmlAst) }
           </div>
         </div> 
 

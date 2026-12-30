@@ -4,8 +4,10 @@ import rehypeReact from "rehype-react"
 import {navigate} from 'gatsby';
 
 import LinksList from '../components/LinksList'
-
+import CoverageLogos from '../components/CoverageLogos'
 import { slugify } from '../components/utils.js'
+
+const pageImages = require.context('../pages', true, /\.(png|jpe?g|gif|webp|svg)$/)
 
 
 class ResultsBanner extends React.Component {
@@ -95,7 +97,7 @@ class ProjectPasswordInput extends React.Component {
     }
 }
 
-export function markdownRenderer(isFullWidth) {
+export function markdownRenderer(isFullWidth, slug) {
     // const defaultMargins = `relative ${isFullWidth ? 'layoutMaxWidth' : 'mw7-l ml-auto-l'}`;
     const defaultMargins = `relative ${isFullWidth ? 'layoutMaxWidth center' : 'w-60-l mw8-l center'}`;
     const bigImageMargins = `mv6-ns mv5 z-2 relative`;
@@ -230,6 +232,23 @@ export function markdownRenderer(isFullWidth) {
                 </div>
             ),
             "results-banner": ResultsBanner,
+            "coverage-logos": props => {
+                const folder = (slug || '').replace(/^\//, '').replace(/\/$/, '');
+                const items = JSON.parse(props.items).map(item => {
+                    let src = item.src;
+                    if (src && src.indexOf('./') === 0 && folder) {
+                        const resolved = pageImages(`./${folder}/${src.slice(2)}`);
+                        src = resolved.default || resolved;
+                    }
+                    return { ...item, src };
+                });
+
+                return (
+                    <div className={imageMargins}>
+                        <CoverageLogos items={items} />
+                    </div>
+                )
+            },
             "project-password-input": ProjectPasswordInput,
             "links-list": props => {
                 let arrayObj = JSON.parse(props.items);

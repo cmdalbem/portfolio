@@ -76,9 +76,9 @@ I started understanding the main types of bike paths, how they appear in Brazili
 
 Our first prototype was a spreadsheet: using it collaboratively organize the information architecture, documenting how we'd model the data filters, including labels, textual descriptions, and visual representations of data.
 
-<jumbo> 
-    <img src="./layers.png"/>
-</jumbo>
+```grid|1
+![](./layers.png)
+```
   
 <!-- ```grid|1
 ![](./types.png "The main types of bike paths and their respective location in the quality and safety gradient.")
@@ -188,9 +188,9 @@ With the typography and basic palette set, I started customizing the Mapbox base
  
 # Features highlights
 
-## Interactive map
+## Interactive map with educational filters
 
-The map is fully interactive, and I focused on offering a seamless experience for exploring different cities and zoom levels. Every small detail was painstakingly refined, from how things appear on different zoom levels to transitions and animations when switching cities.
+Most of the time people will spend in CicloMapa exploring the map, so every small detail was painstakingly refined: from how we style each geographical feature, how things appear on different zoom levels, hovers, animations, etc.
 
 <video-container> 
     <video autoPlay controls loop width="100%" type="video/mp4">
@@ -198,9 +198,7 @@ The map is fully interactive, and I focused on offering a seamless experience fo
     </video> 
 </video-container> 
  
-## Interactive and educative filters
-
-Some nice little interaction details are the tooltips on the layers filters. They help educate the user about what each layer type is about.
+The legend doubles as filters, with tooltips that help educate the user about what each cycling infrastructure type is.
 
 <video-container> 
     <video autoPlay controls loop width="100%" type="video/mp4">
@@ -233,7 +231,15 @@ Tooltips for points of interest have more details, which were curated from the s
     <img src="./finalrj.png"/> 
 </jumbo>
 
+## Routing
 
+One of the most recent features built is routing. I wanted it to do something no other routing app does: relentlessly prioritizing protected cycling infrastructure while being transparent about it. After experimenting several 3rd-party routing services and tweaking all the parameters I could, I ended up with my own BRouter server which is based on OSM and gave me full control on the algorithm parameters while also allowing me to expose more route customization controls to the user.
+
+<video-container> 
+    <video autoPlay controls loop width="100%" type="video/mp4">
+        <source src="./routing.mp4" type="video/mp4">
+    </video> 
+</video-container>
 
 # Marketing assets
 
@@ -249,13 +255,44 @@ This project required designing lots of assets for social media posts and the re
 
 Since its launch, CicloMapa has become Brazil's leading platform for bike maps, even without any money spent on advertising it.
 
-We're glad with the organic coverage from different media channels, mainly with [Mobilize](https://www.mobilize.app/noticias/11986/um-mapa-com-quase-todas-as-ciclovias-do-brasil.html) and [ArchDaily](https://www.archdaily.com.br/br/933497/ciclomapa-um-mapa-colaborativo-da-infraestrutura-cicloviaria-das-cidades-brasileiras), big portals specialized on mobility. One of ITDP's webinars that presented CicloMapa also got highlighted on [Hacker News's](https://news.ycombinator.com/item?id=30791874) front page, the legendary tech news portal by Y Combinator.
+We're glad with the organic coverage from different media channels. One of ITDP's webinars that presented CicloMapa even got highlighted on [Hacker News's](https://news.ycombinator.com/item?id=30791874) front page!
 
-```grid|1
-![](./coverage.jpg)
-```
+<coverage-logos
+    items='[
+        {
+            "name": "Hacker News",
+            "src": "./logo_hackernews.png",
+            "href": "https://news.ycombinator.com/item?id=30791874"
+        },
+        {
+            "name": "ArchDaily",
+            "src": "./logo_archdaily.png",
+            "href": "https://www.archdaily.com.br/br/933497/ciclomapa-um-mapa-colaborativo-da-infraestrutura-cicloviaria-das-cidades-brasileiras"
+        },
+        {
+            "name": "G1",
+            "src": "./logo_g1.png",
+            "href": "https://g1.globo.com/ce/ceara/noticia/2019/10/28/ciclovias-estao-proximas-de-48percent-da-populacao-de-fortaleza-aponta-levantamento.ghtml"
+        },
+        {
+            "name": "Estadão",
+            "src": "./logo_estadao.png",
+            "href": "https://summitmobilidade.estadao.com.br/guia-do-transporte-urbano/mapa-colaborativo-mostra-os-melhores-itinerarios-para-pedalar/"
+        },
+        {
+            "name": "Mobilize",
+            "src": "./logo_mobilize.png",
+            "href": "https://www.mobilize.org.br/noticias/11986/um-mapa-com-quase-todas-as-ciclovias-do-brasil.html"
+        },
+        {
+            "name": "Terra",
+            "src": "./logo_terra.png",
+            "href": "https://www.terra.com.br/noticias/dino/como-utilizar-mapas-para-encontrar-ciclovias,21c16a469b7ceea557f11af11d029133qebandzl.html"
+        }
+    ]'>
+</coverage-logos>
 
-CicloMapa also had accepted presentations at important conferences, such as [FOSS4G (Free and Open Source for Geospatial Conference)](https://callforpapers.2021.foss4g.org/foss4g2021/talk/TDTR7F/), [Velocity 2018](https://ecf.com/projects/velo-city/velo-city-2018-rio-de-janeiro) and [FMB 10 (Forum Mundial de la Bicicleta)](https://www.youtube.com/watch?v=if5O6F-xC7I).
+CicloMapa also presented at important conferences such as [FOSS4G (Free and Open Source for Geospatial Conference)](https://callforpapers.2021.foss4g.org/foss4g2021/talk/TDTR7F/), [Velocity 2018](https://ecf.com/projects/velo-city/velo-city-2018-rio-de-janeiro), [FMB 10 (Forum Mundial de la Bicicleta)](https://www.youtube.com/watch?v=if5O6F-xC7I) and [Bicicultura 2025](https://uniaodeciclistas.org.br/geral/ucb-no-bicicultura-2025/).
 
 <results-banner
     data='{

@@ -782,3 +782,22 @@ button {
   bottom: 0;
   left: 0;
 }
+
+.coverage-logos img {
+  filter: grayscale(1);
+  transition: filter 180ms var(--global-easing), opacity 180ms var(--global-easing);
+}
+
+body.dark .coverage-logos img {
+  filter: grayscale(1) invert(1);
+}
+
+.coverage-logos a:hover img,
+.coverage-logos a:focus-visible img,
+.coverage-logos span:hover img,
+body.dark .coverage-logos a:hover img,
+body.dark .coverage-logos a:focus-visible img,
+body.dark .coverage-logos span:hover img {
+  filter: none;
+  opacity: 1;
+}
