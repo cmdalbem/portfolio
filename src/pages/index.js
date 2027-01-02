@@ -1,6 +1,7 @@
 import React from 'react'
 import { graphql, Link } from 'gatsby'
-import { GatsbyImage, getImage, StaticImage } from 'gatsby-plugin-image'
+import { GatsbyImage, getImage } from 'gatsby-plugin-image'
+
 
 import Reveal from 'react-reveal/Reveal';
 
@@ -182,7 +183,7 @@ class IndexPage extends React.Component {
                     'digital products for work and for love.',
                   ]}
                 />
-                 
+
                  {/* Console log overlay placeholder */}
                  <div id="consoleLogOverlayContainer" className="source-code-pro">
                     <div id="consoleLogOverlayPlaceholder">
@@ -313,19 +314,9 @@ class IndexPage extends React.Component {
             <Experience />
           </HomeSection> */}
 
-          <Reveal effect="slideUp" duration={2000} big>
-            <StaticImage
-              src="../images/speaking.png"
-              alt=""
-              placeholder="blurred"
-              layout="constrained"
-              width={1280}
-              className="w-100"
-            />
-          </Reveal>
-           
           <HomeSection 
             title="Speaking"
+            fullScreen
             // description="I try to engage with the community as much as possible, always learning from others and sometimes trying to share some ideas too."
           > 
             <Speaking />

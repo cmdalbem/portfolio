@@ -148,7 +148,6 @@ html {
 
 
 
-
 /* Entrance: first load of the homepage. Timing lives in entrance.js, which also
    removes these classes from <html> once everything is in place. */
 
@@ -806,6 +805,43 @@ button {
   max-width: 100% !important;
 }
 
+/* Speaking: the photo stays in view while the list of talks scrolls */
+.speaking {
+  margin-top: 1rem;
+}
+
+.speaking__photo {
+  margin-bottom: 1rem;
+}
+
+@media screen and (min-width: 60em) {
+  .speaking {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .speaking__photo {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 6rem; /* clears the fixed header */
+    margin-bottom: 0;
+  }
+
+  /* Tall crop that fills the column without outgrowing the window.
+     What stays in frame is set by objectPosition in Speaking.js */
+  .speaking__photo .gatsby-image-wrapper {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 8rem);
+  }
+
+  .speaking__talks {
+    margin-top: -2rem; /* lines the first title up with the top of the photo */
+  }
+}
 
 /* Case study intro: title, reading time and buttons in the project's theme color.
    ProjectPage.js sets a readable shade of it for each mode. */
