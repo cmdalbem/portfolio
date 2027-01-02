@@ -45,7 +45,7 @@ html {
   --orange-light: hsl(27, 100%, 80%);
   --blue: #1B9393;
   --blue-light: hsl(180, 75%, 80%);
-  --bg-color: white;
+  --bg-color: #FDFCF8;
   --bg-color2: #FDFCF8;
 
   --transparent-frost: rgba(255, 255, 255, 0.7);
@@ -805,16 +805,6 @@ button {
   height: 120vh;
   z-index: -1;
 }
-#lorenz-container::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 28vh;
-  background: linear-gradient(to bottom, transparent, var(--bg-color));
-  pointer-events: none;
-}
 
 
 #consoleLogOverlayContainer { 
@@ -822,7 +812,7 @@ button {
   height: 200px;
   font-family: "Source Code Pro", monospace;
   font-size: 11px;
-  color: rgba(150, 150, 150, 0.5);
+  color: var(--lorenz-log-color, rgba(150, 150, 150, 0.5)); /* set by LorenzSketch.js from its palette */
   pointer-events: none;
   line-height: 1.4;
   position: relative;
