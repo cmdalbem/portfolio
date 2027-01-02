@@ -7,7 +7,7 @@ import { GatsbyImage, getImage, getSrc } from 'gatsby-plugin-image'
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
 
-import { BrowserView } from 'react-device-detect';
+import { DesktopView } from '../components/device'
 
 import Layout from '../components/Layout'
 import ProjectCard from '../components/ProjectCard'
@@ -69,9 +69,9 @@ class ProjectPage extends React.Component {
           <meta name="twitter:description" content={post.frontmatter.minibio}/>
         </Helmet>
         
-        <BrowserView>
+        <DesktopView>
           <ReadingProgressBar barColor={post.frontmatter.color}/>
-        </BrowserView>
+        </DesktopView>
         
         <div className="center">
           {/* Heading */}

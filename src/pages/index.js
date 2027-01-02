@@ -13,9 +13,10 @@ import bananaPancakesCover from '../images/banana-pancakes.jpg'
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
 
-import { isMobile, BrowserView, MobileView } from 'react-device-detect';
+import { isMobile } from 'react-device-detect';
 
 import Layout from '../components/Layout'
+import { DesktopView, MobileView } from '../components/device'
  
 import Speaking from '../components/Speaking'
 // import Reading from '../components/Reading'
@@ -92,9 +93,9 @@ class IndexPage extends React.Component {
 
     return (
       <Layout location={this.props.location}>
-        <BrowserView>
+        <DesktopView>
           <LorenzSketchLoader />
-        </BrowserView>
+        </DesktopView>
 
         <MobileView>
           <video autoPlay loop muted playsInline style={{
