@@ -24,7 +24,7 @@ const Projects = ({ mini, miniColumns = 2, posts }) => {
 
     return (
         <Reveal effect="slideUp" duration={2000}>
-            <div className="mb5" style={gridStyle}> {
+            <div className="mb5 project-cards" style={gridStyle}> {
                     posts.map(({ node }) => {
                         return (
                             <div 

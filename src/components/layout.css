@@ -392,10 +392,15 @@ ol li:before {
   transition: box-shadow 2s var(--global-easing);
   opacity: 1;
 }
-.project-card:hover .project-card--cover {
-  /* Light mode: darker shadow (theme color mixed with black) */
-  box-shadow: 0 10px 200px color-mix(in srgb, var(--card-shadow-color) 40%, rgba(0,0,0,0.1));
-  /* transform: translateY(-4px); */
+/* Keeps the glow behind every card in the group, and above the page background */
+.project-cards {
+  isolation: isolate;
+}
+.dithered-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 /* .project-card--cover div {
   transform: scale(1);
@@ -843,10 +848,6 @@ button {
     filter: brightness(0.9);
   }
 
-  body.dark .project-card:hover .project-card--cover {
-    /* Dark mode: lighter shadow (theme color mixed with white) */
-    box-shadow: 0 10px 200px color-mix(in srgb, var(--card-shadow-color) 30%, rgba(255,255,255,0.05));
-  }
 /* } */
 
 
