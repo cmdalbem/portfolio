@@ -1,9 +1,26 @@
 import React from 'react'
+import { StaticImage } from 'gatsby-plugin-image'
 
 import Reveal from 'react-reveal/Reveal';
 
 const Speaking = () => (
-  <Reveal effect="slideUp">
+  <div className="speaking">
+    <div className="speaking__photo">
+      <Reveal effect="slideUp">
+        <StaticImage
+          src="../pages/bike-de-boa/ila.jpg"
+          alt="Montage of Cristiano and a co-presenter on stage at Interaction Latin America 2018, with a Bike de Boa map on the big screen above a full audience."
+          placeholder="blurred"
+          layout="constrained"
+          width={2340}
+          sizes="(min-width: 60em) min(94vw, 1170px), 100vw"
+          objectPosition="63% 50%"
+        />
+      </Reveal>
+    </div>
+
+    <div className="speaking__talks">
+    <Reveal effect="slideUp">
       <Talk
         title='Tales of an Audiophile'
         context="Ashby Lightning Talks"
@@ -165,6 +182,8 @@ const Speaking = () => (
         link="https://docs.google.com/presentation/d/1djDV4rN1B3gyP-ODDjxwNMGlvgfExUyxe47l8n7tI_w/edit#slide=id.p"
       /> */}
     </Reveal>
+    </div>
+  </div>
 )
 
 class Talk extends React.Component {

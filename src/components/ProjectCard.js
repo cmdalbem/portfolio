@@ -6,11 +6,14 @@ import { isMobile } from 'react-device-detect';
 import { formatDate, ROLES_MAP, capitalize } from '../components/utils.js'
 
 import Tag from '../components/Tag';
+import DitheredGlow from '../components/DitheredGlow';
 
 class ProjectCard extends React.Component {
     state = {
         hover: false,
     }
+
+    coverRef = React.createRef();
 
     render() {
         const post = this.props.node;
@@ -27,13 +30,14 @@ class ProjectCard extends React.Component {
 
         return (
             <Link 
-                className={"project-card link near-black db lh-copy " + (mini ? 'db-ns flex h-100-ns mv2' : 'mt3-ns mb5-ns mv3')}
+                className={"project-card relative link near-black db lh-copy " + (mini ? 'db-ns flex h-100-ns mv2' : 'mt3-ns mb5-ns mv3')}
                 to={post.fields.slug}
-                style={{ '--card-shadow-color': themeColor }} 
                 onMouseEnter={() => this.setState({hover: isMobile ? false : true})}
                 onMouseLeave={() => this.setState({hover: isMobile ? false : false})}
             >
-                <div className={"db br2 project-card--cover overflow-hidden " + (mini ? "w-100-ns w-50 h-100 aspect-ratio-ns aspect-ratio--16x9-ns" : "w-100 aspect-ratio aspect-ratio--16x9")}>
+                <DitheredGlow targetRef={this.coverRef} color={themeColor}/>
+
+                <div ref={this.coverRef} className={"db br2 project-card--cover overflow-hidden " + (mini ? "w-100-ns w-50 h-100 aspect-ratio-ns aspect-ratio--16x9-ns" : "w-100 aspect-ratio aspect-ratio--16x9")}>
                     <GatsbyImage
                         image={getImage(post.frontmatter.cover)}
                         className={`w-100  ${isShowHover ? 'dn' : ''}`}

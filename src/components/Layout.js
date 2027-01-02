@@ -64,7 +64,7 @@ const Layout = ({ children, location }) => (
               <meta name="twitter:description" content="Portfolio of Cristiano Dalbem, a designer of products and systems, with UX case studies of professional and personal projects."/>
             </Helmet>
   
-            <Header globalPadding={globalPadding}/>
+            <Header isHome={isHome} globalPadding={globalPadding}/>
 
             <div className={globalPadding}>
               {children}

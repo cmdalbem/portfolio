@@ -7,14 +7,14 @@ import { GatsbyImage, getImage, getSrc } from 'gatsby-plugin-image'
 import Reveal from 'react-reveal/Reveal';
 import Fade from 'react-reveal/Fade';
 
-import { BrowserView } from 'react-device-detect';
+import { DesktopView } from '../components/device'
 
 import Layout from '../components/Layout'
 import ProjectCard from '../components/ProjectCard'
 import ReadingProgressBar from '../components/ReadingProgressBar'
 
 import { markdownRenderer }  from '../components/markdownComponents'
-import { formatDate, capitalize, ROLE_ICONS, ROLES_MAP } from '../components/utils.js'
+import { formatDate, capitalize, ROLE_ICONS, ROLES_MAP, readableShade } from '../components/utils.js'
 
 import ContentNav from '../components/ContentNav'
  
@@ -23,11 +23,34 @@ import ContentNav from '../components/ContentNav'
 const HOW_MANY_YEARS_OLD_IS_TOO_OLD = 4;
 
 
+// Page backgrounds from layout.css, used to keep the theme color readable on both
+const LIGHT_BG = '#FDFCF8';
+const DARK_BG = '#171C1C';
+
+const CASE_STUDY_ID = 'case-study';
+
 class ProjectPage extends React.Component {
+  scrollToCaseStudy(event) {
+    const el = document.getElementById(CASE_STUDY_ID);
+    if (!el) return;
+
+    event.preventDefault();
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+    el.focus({ preventScroll: true });
+  }
+
   render() {
     const post = this.props.data.markdownRemark
     const { previous, next } = this.props.pageContext
     const { readingTime } = post.fields; 
+
+    const themeColor = post.frontmatter.color;
+    const introStyle = themeColor ? {
+      '--theme-color': themeColor,
+      '--theme-on-light': readableShade(themeColor, LIGHT_BG),
+      '--theme-on-dark': readableShade(themeColor, DARK_BG),
+    } : undefined;
 
     const baseType = 'f4-ns f5 dark-gray lh-copy ';
     const defaultMargins = "w-60-l mw8-l center";
@@ -69,17 +92,17 @@ class ProjectPage extends React.Component {
           <meta name="twitter:description" content={post.frontmatter.minibio}/>
         </Helmet>
         
-        <BrowserView>
+        <DesktopView>
           <ReadingProgressBar barColor={post.frontmatter.color}/>
-        </BrowserView>
+        </DesktopView>
         
         <div className="center">
           {/* Heading */}
           <Fade duration={2000} >
             <div className="flex flex-column mv5-ns mv4">
               <div className="flex flex-column mt3 mb5-ns">
-                <div className={defaultMargins}>
-                  <h1 className={`f-subheadline-ns f mt5-ns mt0 fw5 mb3 lh-solid tracked-tight ${post.frontmatter.color ? '' : 'dark-gray'}`} style={{color: post.frontmatter.color}}>
+                <div className={`project-intro ${defaultMargins}`} style={introStyle}>
+                  <h1 className="f-subheadline-ns f mt5-ns mt0 fw5 mb3 lh-solid tracked-tight project-intro__title">
                     {post.frontmatter.title}
                   </h1>
                   
@@ -89,7 +112,7 @@ class ProjectPage extends React.Component {
                       {post.frontmatter.description}
                     </div>
                   }
-                  <div className='f5 gray db-ns dn'>
+                  <div className={`f5 db-ns dn ${themeColor ? '' : 'gray'}`}>
                     {
                       readingTime.minutes > 1 &&
                       readingTime.text
@@ -118,16 +141,21 @@ class ProjectPage extends React.Component {
                     //     See it live
                     //   </a>
                     // </div>
-                    <a
-                      href={post.frontmatter.liveLink} target="_blank" rel="noopener noreferrer"
-                      className="dib mt5-ns mb4-ns pv3-ns ph4-ns pv2 ph3 f5-ns f6 fw6 link mv2 ba dim br-pill b--orange"
-                      style={{ 
-                          // backgroundColor: post.frontmatter.color,
-                          borderColor: post.frontmatter.color,
-                          color: post.frontmatter.color
-                      }}>
-                      See it live
-                    </a>
+                    <div className="flex flex-wrap mt5-ns mb4-ns mv3">
+                      <a
+                        href={post.frontmatter.liveLink} target="_blank" rel="noopener noreferrer"
+                        className="project-intro__button project-intro__button--primary dib pv3-ns ph4-ns pv2 ph3 f5-ns f6 fw6 link ba dim br-pill"
+                      >
+                        See it live
+                      </a>
+                      <a
+                        href={`#${CASE_STUDY_ID}`}
+                        onClick={this.scrollToCaseStudy}
+                        className="project-intro__button dib pv3-ns ph4-ns pv2 ph3 f5-ns f6 fw6 link ba dim br-pill"
+                      >
+                        Read the case study <span aria-hidden="true">↓</span>
+                      </a>
+                    </div>
                   }
                 </div>
               </div>
@@ -151,7 +179,11 @@ class ProjectPage extends React.Component {
 
         <ContentNav sections={headings} />
 
-        <div className={"flex flex-row-ns flex-column mv5 " + defaultMargins}>
+        <div
+          id={CASE_STUDY_ID}
+          tabIndex={-1}
+          className={"project-start flex flex-row-ns flex-column mv5 " + defaultMargins}
+        >
           {/* {
             <div className='mv4 dark-gray'>
               <h2 className="f5 mv2 fw4 gray">
@@ -164,11 +196,11 @@ class ProjectPage extends React.Component {
           } */}
 
           {
-            <div className="dark-gray w-100 mr2 mv0-ns mv2">
-              <h2 className="f5 fw4 gray">
+            <div className="dark-gray w-100 mr4 mv0-ns mv2">
+              <h2 className="f6 fw4 gray">
                 Timeline
               </h2>
-              <div className="f5 lh-copy">
+              <div className="f6 lh-copy">
                 {dateStart}
                 {dateEnd &&
                   ` – ${dateEnd}`
@@ -186,11 +218,11 @@ class ProjectPage extends React.Component {
           {
             post.frontmatter.tags &&
             post.frontmatter.tags.length > 0 &&
-            <div className="dark-gray w-100 mr2 mv0-ns mv2">
-              <h2 className="f5 fw4 gray">
+            <div className="dark-gray w-90 mr2 mv0-ns mv2">
+              <h2 className="f6 fw4 gray">
                 Roles
               </h2>
-              <div className='f5 lh-copy'>
+              <div className='f6 lh-copy'>
                 { 
                   post.frontmatter.tags.map(function(t) {
                     t = capitalize(t);
@@ -215,10 +247,10 @@ class ProjectPage extends React.Component {
           {
             post.frontmatter.team &&
             <div className='dark-gray w-100 mr2 mv0-ns mv2'>
-              <h2 className="f5 fw4 gray">
+              <h2 className="f6 fw4 gray">
                 Team
               </h2>
-              <span className="f5 lh-copy">
+              <span className="f6 lh-copy">
                 {/* {post.frontmatter.team} */}
                 {
                   post.frontmatter.team.map(t => ( 
@@ -233,10 +265,10 @@ class ProjectPage extends React.Component {
             post.frontmatter.metrics &&
             post.frontmatter.metrics.length > 0 &&
             <div className="dark-gray w-100">
-              <h2 className="f5 fw4 gray">
+              <h2 className="f6 fw4 gray">
                 Metrics
               </h2>
-              <div className="f5 lh-copy">
+              <div className="f6 lh-copy">
                 { 
                   // post.frontmatter.metrics.map(t => capitalize(t)).join('・')
                   post.frontmatter.metrics.map(t => (

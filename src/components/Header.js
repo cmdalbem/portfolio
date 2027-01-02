@@ -2,7 +2,7 @@ import React from 'react'
 import { Link } from 'gatsby'
 
 import Fade from 'react-reveal/Fade';
-import { BrowserView } from 'react-device-detect';
+import { DesktopView } from './device'
 import Scrollspy from 'react-scrollspy'
 
 import ThemeToggler from '../components/ThemeToggler'
@@ -16,11 +16,7 @@ class Header extends React.Component {
   }
 
   render() {
-    let isHome=true;
-    if (typeof window !== `undefined`) {
-      isHome = window.location.pathname === '/';
-      // url = new URL(window.location.href);
-    }
+    const { isHome } = this.props;
 
     const globalPadding = this.props.globalPadding || '';
 
@@ -41,14 +37,14 @@ class Header extends React.Component {
   
     return (
       <div id="header" className={headerClasses}>
-        <BrowserView>
+        <DesktopView>
           <ThemeToggler classes='fixed bottom-0 left-0'/>
-        </BrowserView>
+        </DesktopView>
 
         <div className="w-100 flex items-center justify-between">
           {/* <Fade duration={1500}> */}
             <h1 className="f7">
-              <Link to="/" className="link dim near-black fw4 f6">
+              <Link to="/" className="link dim near-black fw6 f7 ttu">
                 Cristiano Dalbem 
               </Link>
 
@@ -86,9 +82,9 @@ class Header extends React.Component {
                         ))
                       }
                     </Scrollspy>
-                    <BrowserView>
+                    <DesktopView>
                       <ThemeToggler classes='fixed top--1 right--2'/>
-                    </BrowserView>
+                    </DesktopView>
                   </>
                 )
                   :

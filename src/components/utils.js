@@ -71,3 +71,33 @@ export const ROLES_MAP = {
   'Front-end': 'Engineer',
   'Web Development': 'Engineer',
 }
+
+const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+
+// WCAG relative luminance
+const luminance = rgb => {
+    const [r, g, b] = rgb.map(v => {
+        const c = v / 255;
+        return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const contrast = (a, b) => {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+}
+
+// Returns the color itself when it is readable on the background, or else the
+// closest darker/lighter shade of it that is. Expects 6-digit hex colors.
+export const readableShade = function (color, background, minContrast = 4.5) {
+    const rgb = hexToRgb(color);
+    const bg = hexToRgb(background);
+    const target = luminance(bg) > 0.5 ? 0 : 255;
+
+    let shade = rgb;
+    for (let mix = 0.02; contrast(shade, bg) < minContrast && mix <= 1; mix += 0.02) {
+        shade = rgb.map(v => Math.round(v + (target - v) * mix));
+    }
+    return `rgb(${shade.join(', ')})`;
+}

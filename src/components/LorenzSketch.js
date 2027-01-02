@@ -1,5 +1,20 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { attractorInk, headlineProgress, startEntrance } from "./entrance";
+
+/* Dither look: tweak these. */
+const DITHER_CELL_SIZE = 2; // size of each square pixel, in CSS px
+const DITHER_INK = .5; // how much ink the lines lay down: 0.5 is sparse, 2 is heavy
+const DITHER_TEXT_INK = 0.22; // share of the ink kept behind the headline; 1 turns the thinning off
+const DITHER_FADE_LENGTH = 0.5; // the bottom dissolves over this share of the window height
+const DITHER_FADE_OVERLAP = 160; // how far past the start of the About me text it ends, in CSS px
+const DITHER_CURSOR_EFFECT = false; // true turns the dither back into lines around the cursor
+const DITHER_CURSOR_RADIUS = 150; // size of that effect, in CSS px
+// Inks from sparse to dense. The console log text uses the densest one.
+const DITHER_COLORS = {
+  light: ["#FFCC99", "#FF8559", "#ED4934"],
+  dark: ["#7A3414", "#E8661F", "#FFD0A0"],
+};
 
 /**
  * Lorenz attractor – port of the original P5 sketch to GPU shaders.
@@ -7,10 +22,11 @@ import * as THREE from "three";
  * ORIGINAL P5 BEHAVIOR (kept in sync):
  * - Lorenz: dx = σ(y−x), dy = x(ρ−z)−y, dz = xy−βz; one step dt = stepSpeed, 15 steps/frame.
  * - Trail: prev[] = [oldest … newest]; each frame push(current), shift if > tailSize.
- * - Draw: ONE stroke per trail – stroke(hue, 120, lightness * (prev.length/tailSize)); no gradient along trail.
+ * - Draw: trails add up in an offscreen buffer that counts lines per pixel. That count is averaged
+ *   inside each dither cell, then an 8×8 Bayer pattern turns it into three flat inks.
  * - Vertex order: newest first (head), then backwards to oldest (tail). Adaptive R step in P5 (we draw all segments).
  * - Camera: perspective(π/4), camera(0,0,70); rotateY(frame/2000−π/10), rotateX(frame/1000); translate(10,0,−20).
- * - Blend: ADD (dark) / SUBTRACT (light). Initial positions: random in [-20,20]³. Inject: every 60 frames after 350, replace one point with random in [-100,100]³.
+ * - Initial positions: random in [-20,20]³. Inject: every 60 frames after 350, replace one point with random in [-100,100]³.
  */
 const SIGMA = 10;
 const RHO = 28;
@@ -152,22 +168,138 @@ const lineVertexShader = `
   }
 `;
 
+// Every line adds 1, so the buffer ends up holding how many lines cross each pixel
 const lineFragmentShader = `
-  uniform float uHue;
-  uniform float uLightness;
-  uniform float uAlpha;
+  void main() {
+    gl_FragColor = vec4(1.0);
+  }
+`;
 
-  vec3 hsl2rgb(float h, float s, float l) {
-    vec3 rgb = clamp(abs(mod(h * 6.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
-    return l + s * (rgb - 0.5) * (1.0 - abs(2.0 * l - 1.0));
+// Average line count inside each dither cell (at most 8×8 samples)
+const cellFragmentShader = `
+  uniform sampler2D uDensity;
+  uniform vec2 uResolution;
+  uniform float uCell;
+  out vec4 outColor;
+
+  void main() {
+    vec2 origin = floor(gl_FragCoord.xy) * uCell;
+    float stride = max(1.0, uCell / 8.0);
+    float sum = 0.0;
+    float count = 0.0;
+    for (int y = 0; y < 8; y++) {
+      for (int x = 0; x < 8; x++) {
+        vec2 offset = (vec2(x, y) + 0.5) * stride;
+        if (offset.x > uCell || offset.y > uCell) continue;
+        sum += textureLod(uDensity, (origin + offset) / uResolution, 0.0).r;
+        count++;
+      }
+    }
+    outColor = vec4(sum / max(count, 1.0));
+  }
+`;
+
+// Ordered dither. Output is premultiplied and transparent where there is no ink.
+const ditherFragmentShader = `
+  uniform sampler2D uDensity;
+  uniform sampler2D uCells;
+  uniform vec2 uResolution;
+  uniform float uCell;
+  uniform float uPixelRatio;
+  uniform float uInk;
+  uniform float uTextInk;
+  uniform vec4 uTextBox; // center, half size; zero size when there is no text
+  uniform vec2 uFade; // from bottom: where the ink is gone, where it is back to full
+  uniform vec2 uCursor;
+  uniform float uCursorRadius;
+  uniform float uCursorAmount;
+  uniform vec3 uColors[3];
+  uniform bool uDark;
+  out vec4 outColor;
+
+  float bayer8(ivec2 p) {
+    int v = 0;
+    for (int i = 0; i < 3; i++) {
+      int x = (p.x >> i) & 1;
+      int y = (p.y >> i) & 1;
+      v |= ((x ^ y) << (5 - 2 * i)) | (y << (4 - 2 * i));
+    }
+    return (float(v) + 0.5) / 64.0;
   }
 
   void main() {
-    float l = uLightness;
-    vec3 rgb = hsl2rgb(uHue, 1.0, l);
-    gl_FragColor = vec4(rgb, uAlpha);
+    ivec2 cell = ivec2(floor(gl_FragCoord.xy / uCell));
+    vec2 center = (vec2(cell) + 0.5) * uCell;
+    float threshold = bayer8(cell);
+
+    // Lines are one device pixel wide, so this keeps the same tone on 1x and 2x screens
+    float ink = uInk * uPixelRatio * 0.5;
+    if (uTextBox.z > 0.0) {
+      vec2 outside = max(abs(center - uTextBox.xy) - uTextBox.zw, 0.0);
+      ink *= mix(uTextInk, 1.0, smoothstep(0.0, 130.0 * uPixelRatio, length(outside)));
+    }
+
+    float fade = smoothstep(uFade.x, uFade.y, center.y);
+    float tone = (1.0 - exp(-texelFetch(uCells, cell, 0).r * 0.6 * ink)) * 3.0 * fade;
+    int level = int(floor(tone) + step(threshold, fract(tone)));
+    outColor = level <= 0 ? vec4(0.0) : vec4(uColors[min(level, 3) - 1], 1.0);
+
+    // Near the cursor, dissolve the dither back into the clean lines
+    if (uCursorRadius > 0.0) {
+      float near = 1.0 - smoothstep(0.45, 1.0, length(center - uCursor) / (uCursorRadius * uPixelRatio));
+      if (near * uCursorAmount * fade > threshold) {
+        float lines = texelFetch(uDensity, ivec2(gl_FragCoord.xy), 0).r;
+        float alpha = 1.0 - pow(0.72, lines);
+        outColor = uDark
+          ? vec4(min(lines * 0.11 * vec3(1.0, 0.45, 0.15), 1.0), 0.0)
+          : vec4(uColors[1] * alpha, alpha);
+      }
+    }
   }
 `;
+
+// Hex to raw sRGB components: the dither shader writes straight to the canvas
+function hexToVector(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return new THREE.Vector3((n >> 16) & 255, (n >> 8) & 255, n & 255).divideScalar(255);
+}
+
+// Where the bottom fade ends in CSS px, relative to the canvas container
+function measureFadeEnd(container) {
+  const { top, height } = container.getBoundingClientRect();
+  // The text itself slides in, so measure the wrapper around it
+  const text = document.getElementById("about me")?.lastElementChild;
+  return text ? Math.min(text.getBoundingClientRect().top - top + DITHER_FADE_OVERLAP, height) : height;
+}
+
+// Bounds of the headline in CSS px, relative to the canvas container
+function measureHeadline(container) {
+  const wrapper = document.getElementById("consoleLogOverlayContainer")?.parentElement;
+  if (!wrapper) return null;
+  const range = document.createRange();
+  let box = null;
+  wrapper.querySelectorAll("h1").forEach((h1) => {
+    range.selectNodeContents(h1);
+    const r = range.getBoundingClientRect();
+    if (!r.width) return;
+    box = box
+      ? {
+          left: Math.min(box.left, r.left),
+          top: Math.min(box.top, r.top),
+          right: Math.max(box.right, r.right),
+          bottom: Math.max(box.bottom, r.bottom),
+        }
+      : { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+  });
+  if (!box) return null;
+  const origin = container.getBoundingClientRect();
+  return {
+    x: (box.left + box.right) / 2 - origin.left,
+    y: (box.top + box.bottom) / 2 - origin.top,
+    halfWidth: (box.right - box.left) / 2,
+    halfHeight: (box.bottom - box.top) / 2,
+  };
+}
 
 function createInitialPositions(numPoints) {
   const size = numPoints * 4;
@@ -239,6 +371,8 @@ export default function LorenzSketch({ onLog }) {
     if (typeof document === "undefined" || !containerRef.current) return;
 
     const container = containerRef.current;
+    const palette = DITHER_COLORS[isDarkMode ? "dark" : "light"];
+    document.documentElement.style.setProperty("--lorenz-log-color", palette[0]);
     stateRef.current.onLog = onLog;
     let renderer;
     try {
@@ -248,7 +382,7 @@ export default function LorenzSketch({ onLog }) {
       const width = containerRef.current.offsetWidth || window.innerWidth;
       const height = containerRef.current.offsetHeight || window.innerHeight;
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
@@ -405,13 +539,13 @@ export default function LorenzSketch({ onLog }) {
         uTrail: { value: trailTexA },
         uNumPoints: { value: numPoints },
         uTrailHeight: { value: trailHeight },
-        uHue: { value: 0.06 },
-        uLightness: { value: 0.5 },
-        uAlpha: { value: 0.9 },
       },
       transparent: true,
       depthWrite: false,
-      blending: isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending,
+      depthTest: false,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.OneFactor,
+      blendDst: THREE.OneFactor,
     });
     if (lineMaterial.linewidth !== undefined) lineMaterial.linewidth = 1;
 
@@ -438,6 +572,94 @@ export default function LorenzSketch({ onLog }) {
       trailLines.push(line);
     }
     lineScene.add(lineGroup);
+
+    // Dither passes. Both targets are sized in resizeTargets().
+    const densityOptions = {
+      minFilter: THREE.NearestFilter,
+      magFilter: THREE.NearestFilter,
+      format: THREE.RedFormat,
+      type: THREE.HalfFloatType,
+      depthBuffer: false,
+    };
+    const densityTarget = new THREE.WebGLRenderTarget(1, 1, { ...densityOptions, samples: 4 });
+    const cellTarget = new THREE.WebGLRenderTarget(1, 1, densityOptions);
+    const passOptions = {
+      glslVersion: THREE.GLSL3,
+      vertexShader: trailVertexShader,
+      depthTest: false,
+      depthWrite: false,
+      blending: THREE.NoBlending,
+    };
+    const resolution = new THREE.Vector2();
+    const cellMaterial = new THREE.ShaderMaterial({
+      ...passOptions,
+      fragmentShader: cellFragmentShader,
+      uniforms: {
+        uDensity: { value: densityTarget.texture },
+        uResolution: { value: resolution },
+        uCell: { value: 1 },
+      },
+    });
+    const ditherMaterial = new THREE.ShaderMaterial({
+      ...passOptions,
+      fragmentShader: ditherFragmentShader,
+      uniforms: {
+        uDensity: { value: densityTarget.texture },
+        uCells: { value: cellTarget.texture },
+        uResolution: { value: resolution },
+        uCell: { value: 1 },
+        uPixelRatio: { value: 1 },
+        uInk: { value: DITHER_INK },
+        uTextInk: { value: DITHER_TEXT_INK },
+        uTextBox: { value: new THREE.Vector4() },
+        uFade: { value: new THREE.Vector2(0, 1) },
+        uCursor: { value: new THREE.Vector2(-1e4, -1e4) },
+        uCursorRadius: { value: DITHER_CURSOR_EFFECT ? DITHER_CURSOR_RADIUS : 0 },
+        uCursorAmount: { value: 0 },
+        uColors: { value: palette.map(hexToVector) },
+        uDark: { value: isDarkMode },
+      },
+    });
+    const passQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), cellMaterial);
+    passQuad.frustumCulled = false;
+    const passScene = new THREE.Scene();
+    passScene.add(passQuad);
+
+    const resizeTargets = () => {
+      renderer.getDrawingBufferSize(resolution);
+      const ratio = renderer.getPixelRatio();
+      const cell = Math.max(1, Math.round(DITHER_CELL_SIZE * ratio));
+      cellMaterial.uniforms.uCell.value = cell;
+      ditherMaterial.uniforms.uCell.value = cell;
+      ditherMaterial.uniforms.uPixelRatio.value = ratio;
+      densityTarget.setSize(resolution.x, resolution.y);
+      cellTarget.setSize(Math.ceil(resolution.x / cell), Math.ceil(resolution.y / cell));
+    };
+    resizeTargets();
+
+    const updateLayout = () => {
+      const box = containerRef.current && measureHeadline(containerRef.current);
+      const k = renderer.getPixelRatio();
+      if (containerRef.current) {
+        const end = resolution.y - measureFadeEnd(containerRef.current) * k;
+        ditherMaterial.uniforms.uFade.value.set(end, end + Math.max(window.innerHeight * DITHER_FADE_LENGTH * k, 1));
+      }
+      if (box) {
+        ditherMaterial.uniforms.uTextBox.value.set(
+          box.x * k,
+          resolution.y - box.y * k,
+          box.halfWidth * k,
+          box.halfHeight * k
+        );
+      } else {
+        ditherMaterial.uniforms.uTextBox.value.set(0, 0, 0, 0);
+      }
+    };
+
+    // Viewport position of the cursor; null while it is outside the window
+    let cursor = null;
+    let renderedWidth = width;
+    let renderedHeight = height;
 
     stateRef.current = {
       renderer,
@@ -486,6 +708,8 @@ export default function LorenzSketch({ onLog }) {
       const w = containerRef.current?.offsetWidth || window.innerWidth;
       const h = containerRef.current?.offsetHeight || window.innerHeight;
       s.renderer.setSize(w, h);
+      resizeTargets();
+      updateLayout();
       s.camera.aspect = w / h;
       s.camera.updateProjectionMatrix();
       s.onLog?.(`Canvas resized to ${w}x${h}px, aspect ratio = ${(w / h).toFixed(3)}`, "CANVAS");
@@ -494,6 +718,7 @@ export default function LorenzSketch({ onLog }) {
     const onMouseMove = (e) => {
       const s = stateRef.current;
       if (!s) return;
+      cursor = { x: e.clientX, y: e.clientY };
       const deltaX = e.movementX || 0;
       const deltaY = e.movementY || 0;
       const magnitude = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
@@ -505,6 +730,10 @@ export default function LorenzSketch({ onLog }) {
         s.onLog?.(`Cursor Δ=${magnitude.toFixed(1)}px, camera rotation=${rotMag.toFixed(3)}`, "MOUSE");
         s.lastMouseActivity = s.frameCount;
       }
+    };
+
+    const onMouseLeave = () => {
+      cursor = null;
     };
 
     function animate() {
@@ -589,17 +818,48 @@ export default function LorenzSketch({ onLog }) {
         s.lineGroup.rotation.y -= s.mouseRotation.x;
         s.lineGroup.position.set(10, 0, -20);
 
-        s.renderer.setRenderTarget(null);
         const w = containerRef.current?.offsetWidth || window.innerWidth;
         const h = containerRef.current?.offsetHeight || window.innerHeight;
-        if (w > 0 && h > 0 && (s.renderer.domElement.width !== w || s.renderer.domElement.height !== h)) {
+        if (w > 0 && h > 0 && (renderedWidth !== w || renderedHeight !== h)) {
+          renderedWidth = w;
+          renderedHeight = h;
           s.renderer.setSize(w, h);
+          resizeTargets();
+          updateLayout();
           s.camera.aspect = w / h;
           s.camera.updateProjectionMatrix();
         }
+        // The headline animates in and its font loads late, so keep its bounds fresh
+        if (s.frameCount % 30 === 1) updateLayout();
+
+        const { uCursor, uCursorAmount } = ditherMaterial.uniforms;
+        if (cursor && DITHER_CURSOR_EFFECT) {
+          const rect = s.renderer.domElement.getBoundingClientRect();
+          const ratio = s.renderer.getPixelRatio();
+          const x = (cursor.x - rect.left) * ratio;
+          const y = resolution.y - (cursor.y - rect.top) * ratio;
+          if (uCursorAmount.value < 0.01) uCursor.value.set(x, y);
+          uCursor.value.x += (x - uCursor.value.x) * 0.15;
+          uCursor.value.y += (y - uCursor.value.y) * 0.15;
+        }
+        uCursorAmount.value += ((cursor ? 1 : 0) - uCursorAmount.value) * 0.08;
+
+        // First load: fade the ink in, and thin it behind the headline only as the headline arrives
+        ditherMaterial.uniforms.uInk.value = DITHER_INK * attractorInk();
+        ditherMaterial.uniforms.uTextInk.value = 1 + (DITHER_TEXT_INK - 1) * headlineProgress();
+
         s.renderer.setClearColor(0x000000, 0);
+        s.renderer.setRenderTarget(densityTarget);
         s.renderer.clear();
         s.renderer.render(s.lineScene, s.camera);
+
+        passQuad.material = cellMaterial;
+        s.renderer.setRenderTarget(cellTarget);
+        s.renderer.render(passScene, s.orthoCamera);
+
+        passQuad.material = ditherMaterial;
+        s.renderer.setRenderTarget(null);
+        s.renderer.render(passScene, s.orthoCamera);
       } catch (err) {
         console.error("LorenzSketch animate error:", err);
         return;
@@ -608,16 +868,19 @@ export default function LorenzSketch({ onLog }) {
     }
 
     animate();
+    startEntrance();
 
     const resizeTimeout = setTimeout(onResize, 0);
     window.addEventListener("resize", onResize);
     // Listen on window so we get mouse events even though the Lorenz container is at z-index -1 (behind content)
     window.addEventListener("mousemove", onMouseMove);
+    document.documentElement.addEventListener("mouseleave", onMouseLeave);
 
     return () => {
       clearTimeout(resizeTimeout);
       window.removeEventListener("resize", onResize);
       window.removeEventListener("mousemove", onMouseMove);
+      document.documentElement.removeEventListener("mouseleave", onMouseLeave);
       if (stateRef.current.animationId != null) {
         cancelAnimationFrame(stateRef.current.animationId);
       }
@@ -634,6 +897,11 @@ export default function LorenzSketch({ onLog }) {
       stateRef.current.trailMaterial?.dispose();
       stateRef.current.resetTrailMaterial?.dispose();
       stateRef.current.injectMaterial?.dispose();
+      densityTarget.dispose();
+      cellTarget.dispose();
+      cellMaterial.dispose();
+      ditherMaterial.dispose();
+      passQuad.geometry.dispose();
       copyMaterial.dispose();
       copyQuad.geometry.dispose();
       if (container?.contains(renderer.domElement)) {
@@ -658,19 +926,6 @@ export default function LorenzSketch({ onLog }) {
     });
     return () => observer.disconnect();
   }, []);
-
-  useEffect(() => {
-    const s = stateRef.current;
-    if (!s?.lineMaterial) return;
-    const hue = isDarkMode ? 20 / 360 : 40 / 360; // orange in both modes
-    const lightness = isDarkMode ? 0.1 : 0.55; // dark orange glow on dark bg, visible orange on light bg
-    const alpha = isDarkMode ? 0.3 : 0.1; // dark: solid for strong glow; light: transparent so overlaps accumulate
-    s.lineMaterial.uniforms.uHue.value = hue;
-    s.lineMaterial.uniforms.uLightness.value = lightness;
-    s.lineMaterial.uniforms.uAlpha.value = alpha;
-    s.lineMaterial.blending = isDarkMode ? THREE.AdditiveBlending : THREE.NormalBlending;
-    s.lineMaterial.needsUpdate = true;
-  }, [isDarkMode]);
 
   return (
     <div

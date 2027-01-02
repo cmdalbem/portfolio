@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
+import { whenLogStarts } from "./entrance";
 
 const SHOW_CONSOLE_LOG = true;
 
@@ -27,13 +28,30 @@ export default function LorenzSketchLoader() {
   const [SketchComponent, setSketchComponent] = useState(null);
   const [consoleLogs, setConsoleLogs] = useState([]);
 
+  const isPrinting = useRef(false);
+  const openingLine = useRef(null);
+
   const addLog = useCallback((message, category = "INFO") => {
+    // Until the log starts printing, keep only its opening line
+    if (!isPrinting.current) {
+      if (category === "INIT") openingLine.current = message;
+      return;
+    }
     const newLog = createLogEntry(message, category);
     setConsoleLogs((prevLogs) => {
       const updatedLogs = [...prevLogs, newLog];
       return updatedLogs.length > 25 ? updatedLogs.slice(-25) : updatedLogs;
     });
   }, []);
+
+  useEffect(
+    () =>
+      whenLogStarts(() => {
+        isPrinting.current = true;
+        if (openingLine.current) addLog(openingLine.current, "INIT");
+      }),
+    [addLog]
+  );
 
   useEffect(() => {
     import("./LorenzSketch.js")

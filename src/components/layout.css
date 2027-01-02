@@ -40,11 +40,12 @@ html {
 
   /* --red: #F52D2D; */
   --red: #ED4934;
-  --orange: #FF8559;
+  --orange: #ed3434;
+  /* --orange: #FF8559; */
   --orange-light: hsl(27, 100%, 80%);
   --blue: #1B9393;
   --blue-light: hsl(180, 75%, 80%);
-  --bg-color: white;
+  --bg-color: #FDFCF8;
   --bg-color2: #FDFCF8;
 
   --transparent-frost: rgba(255, 255, 255, 0.7);
@@ -145,6 +146,59 @@ html {
   100% { outline-color: transparent; }
 }
 
+
+
+/* Entrance: first load of the homepage. Timing lives in entrance.js, which also
+   removes these classes from <html> once everything is in place. */
+
+@keyframes entranceFade {
+  from { opacity: 0; }
+}
+
+@keyframes entranceRise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+html.entrance:not(.entrance--playing) #header,
+html.entrance:not(.entrance--playing) .dot-grid,
+html.entrance:not(.entrance--playing) .entrance-rise,
+html.entrance .headline:not(.headline--revealed) {
+  opacity: 0;
+}
+
+html.entrance--playing #header,
+html.entrance--playing .dot-grid {
+  animation: entranceFade .8s ease-out calc(var(--entrance-end) - .3s) both;
+}
+
+html.entrance--playing .entrance-rise {
+  animation: entranceRise .8s ease-out var(--entrance-end) both;
+}
+
+.appear--waiting {
+  opacity: 0;
+}
+
+.appear--in {
+  animation: entranceRise .5s ease-out both;
+}
+
+/* The lines hug their text, because the attractor measures them to thin its ink */
+.headline__line {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+@media (min-width: 64em) {
+  .headline__row {
+    display: block;
+    width: fit-content;
+  }
+}
 
 
 /* Styles */
@@ -337,10 +391,15 @@ ol li:before {
   transition: box-shadow 2s var(--global-easing);
   opacity: 1;
 }
-.project-card:hover .project-card--cover {
-  /* Light mode: darker shadow (theme color mixed with black) */
-  box-shadow: 0 10px 200px color-mix(in srgb, var(--card-shadow-color) 40%, rgba(0,0,0,0.1));
-  /* transform: translateY(-4px); */
+/* Keeps the glow behind every card in the group, and above the page background */
+.project-cards {
+  isolation: isolate;
+}
+.dithered-glow {
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
 /* .project-card--cover div {
   transform: scale(1);
@@ -402,8 +461,49 @@ ol li:before {
   animation: animatedGradient 1500ms infinite linear;
 }  */
 .text-gradient-clip {
-  background-image: -webkit-linear-gradient(90deg, var(--dark-gray) 10%, var(--orange), var(--dark-gray) 90%);
-} 
+  background-image: -webkit-linear-gradient(90deg, var(--dark-gray), var(--orange) 50%);
+}
+.bio-project-link,
+.bio-project-link:hover,
+.bio-project-link:focus {
+  color: inherit;
+  transition: none;
+  background-image: var(--bio-marker-idle);
+  background-repeat: no-repeat;
+  background-size: 100% 1.38em;
+  background-position: center 56%;
+  padding: 0.06em 0.14em 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.bio-project-link:hover,
+.bio-project-link:focus {
+  color: var(--bio-project-color);
+  background-image: var(--bio-marker-hover);
+}
+.bio-project-keep {
+  white-space: nowrap;
+}
+.bio-project-link img {
+  height: 1em;
+  width: auto;
+  margin: 0;
+  vertical-align: -0.12em;
+}
+.bio-cursor-tag {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 20;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  color: white;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+}
 /* .bg-gradient {
   background: -webkit-linear-gradient(0deg, #F5882D, #F52D2D);
 } 
@@ -705,11 +805,86 @@ button {
   max-width: 100% !important;
 }
 
+/* Speaking: the photo stays in view while the list of talks scrolls */
+.speaking {
+  margin-top: 1rem;
+}
+
+.speaking__photo {
+  margin-bottom: 1rem;
+}
+
+@media screen and (min-width: 60em) {
+  .speaking {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .speaking__photo {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 6rem; /* clears the fixed header */
+    margin-bottom: 0;
+  }
+
+  /* Tall crop that fills the column without outgrowing the window.
+     What stays in frame is set by objectPosition in Speaking.js */
+  .speaking__photo .gatsby-image-wrapper {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    max-height: calc(100vh - 8rem);
+  }
+
+  .speaking__talks {
+    margin-top: -2rem; /* lines the first title up with the top of the photo */
+  }
+}
+
+/* Case study intro: title, reading time and buttons in the project's theme color.
+   ProjectPage.js sets a readable shade of it for each mode. */
+.project-intro {
+  --intro-color: var(--theme-on-light, var(--dark-gray));
+  color: var(--intro-color);
+}
+
+/* Big enough to carry the exact theme color on the light background */
+.project-intro__title {
+  color: var(--theme-color, var(--intro-color));
+}
+
+body.dark .project-intro__title {
+  color: var(--intro-color);
+}
+
+body.dark .project-intro {
+  --intro-color: var(--theme-on-dark, var(--dark-gray));
+}
+
+.project-intro__button {
+  margin: 0 .75rem .75rem 0;
+  border-color: var(--intro-color);
+  color: var(--intro-color);
+}
+
+.project-intro__button--primary {
+  background-color: var(--intro-color);
+  color: var(--bg-color);
+}
+
+.project-start {
+  scroll-margin-top: 4rem;
+  outline: none; /* only focused by the "Read the case study" button */
+}
+
 /* Dark Mode*/
 /* @media (prefers-color-scheme:dark) { */
   body.dark {
     --red: #ED4934;
-    --orange: hsl(27, 100%, 55%);
+    /* --orange: hsl(27, 100%, 55%); */
+    --orange: #ED4934;
     --orange-light: hsl(27, 100%, 80%);
     /* --blue: #1B9393; */
     /* --blue-light: hsl(180, 75%, 80%); */
@@ -746,10 +921,6 @@ button {
     filter: brightness(0.9);
   }
 
-  body.dark .project-card:hover .project-card--cover {
-    /* Dark mode: lighter shadow (theme color mixed with white) */
-    box-shadow: 0 10px 200px color-mix(in srgb, var(--card-shadow-color) 30%, rgba(255,255,255,0.05));
-  }
 /* } */
 
 
@@ -769,7 +940,7 @@ button {
   height: 200px;
   font-family: "Source Code Pro", monospace;
   font-size: 11px;
-  color: rgba(150, 150, 150, 0.5);
+  color: var(--lorenz-log-color, rgba(150, 150, 150, 0.5)); /* set by LorenzSketch.js from its palette */
   pointer-events: none;
   line-height: 1.4;
   position: relative;
