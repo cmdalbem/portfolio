@@ -25,13 +25,6 @@ module.exports = {
         icon: 'src/images/icon.png',
       },
     },
-    // 'gatsby-plugin-offline',
-    // {
-    //   resolve: `gatsby-plugin-google-fonts`,
-    //   options: {
-    //     fonts: [`Syne\:400`]
-    //   },
-    // },
     isProd && gaTrackingId && {
       resolve: `gatsby-plugin-google-analytics`,
       options: {
