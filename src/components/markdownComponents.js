@@ -255,9 +255,9 @@ export function markdownRenderer(isFullWidth, slug) {
                 let items = arrayObj.map(i => i);
 
                 return (
-                    <p className={`mt0 ${defaultMargins}`}>
+                    <div className={`mt0 ${defaultMargins}`} style={{ marginBottom: '1em' }}>
                         <LinksList items={items} rows />
-                    </p>
+                    </div>
                 )
             },
             "insights": props => {

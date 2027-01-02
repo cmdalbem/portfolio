@@ -806,6 +806,43 @@ button {
   max-width: 100% !important;
 }
 
+
+/* Case study intro: title, reading time and buttons in the project's theme color.
+   ProjectPage.js sets a readable shade of it for each mode. */
+.project-intro {
+  --intro-color: var(--theme-on-light, var(--dark-gray));
+  color: var(--intro-color);
+}
+
+/* Big enough to carry the exact theme color on the light background */
+.project-intro__title {
+  color: var(--theme-color, var(--intro-color));
+}
+
+body.dark .project-intro__title {
+  color: var(--intro-color);
+}
+
+body.dark .project-intro {
+  --intro-color: var(--theme-on-dark, var(--dark-gray));
+}
+
+.project-intro__button {
+  margin: 0 .75rem .75rem 0;
+  border-color: var(--intro-color);
+  color: var(--intro-color);
+}
+
+.project-intro__button--primary {
+  background-color: var(--intro-color);
+  color: var(--bg-color);
+}
+
+.project-start {
+  scroll-margin-top: 4rem;
+  outline: none; /* only focused by the "Read the case study" button */
+}
+
 /* Dark Mode*/
 /* @media (prefers-color-scheme:dark) { */
   body.dark {
