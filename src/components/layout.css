@@ -410,10 +410,18 @@ ol li:before {
 .bio-project-link:focus {
   color: inherit;
   transition: none;
+  background-image: var(--bio-marker-idle);
+  background-repeat: no-repeat;
+  background-size: 100% 1.38em;
+  background-position: center 56%;
+  padding: 0.06em 0.14em 0.1em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .bio-project-link:hover,
 .bio-project-link:focus {
   color: var(--bio-project-color);
+  background-image: var(--bio-marker-hover);
 }
 .bio-project-keep {
   white-space: nowrap;
