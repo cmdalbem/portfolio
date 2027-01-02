@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { attractorInk, headlineProgress, startEntrance } from "./entrance";
+
 /* Dither look: tweak these. */
 const DITHER_CELL_SIZE = 2; // size of each square pixel, in CSS px
 const DITHER_INK = .5; // how much ink the lines lay down: 0.5 is sparse, 2 is heavy
@@ -842,6 +844,9 @@ export default function LorenzSketch({ onLog }) {
         }
         uCursorAmount.value += ((cursor ? 1 : 0) - uCursorAmount.value) * 0.08;
 
+        // First load: fade the ink in, and thin it behind the headline only as the headline arrives
+        ditherMaterial.uniforms.uInk.value = DITHER_INK * attractorInk();
+        ditherMaterial.uniforms.uTextInk.value = 1 + (DITHER_TEXT_INK - 1) * headlineProgress();
 
         s.renderer.setClearColor(0x000000, 0);
         s.renderer.setRenderTarget(densityTarget);
@@ -863,6 +868,7 @@ export default function LorenzSketch({ onLog }) {
     }
 
     animate();
+    startEntrance();
 
     const resizeTimeout = setTimeout(onResize, 0);
     window.addEventListener("resize", onResize);

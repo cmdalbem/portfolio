@@ -3,13 +3,14 @@ import { graphql, Link } from 'gatsby'
 import { GatsbyImage, getImage, StaticImage } from 'gatsby-plugin-image'
 
 import Reveal from 'react-reveal/Reveal';
-import Fade from 'react-reveal/Fade';
 
 import { isMobile } from 'react-device-detect';
 
 import Layout from '../components/Layout'
 import { DesktopView, MobileView } from '../components/device'
 import BioThumbnail from '../components/BioThumbnail'
+import Headline from '../components/Headline'
+import Appear from '../components/Appear'
  
 import Speaking from '../components/Speaking'
 // import Reading from '../components/Reading'
@@ -93,26 +94,6 @@ function bioProjectStyle(color, variant) {
   };
 }
 
-function AnimatedHeader(props) {
-  const {rows, typography} = props;
-  
-  return (
-    <>
-      {
-        rows.map((r,i) =>
-          <div className="overflow-hidden" key={i}>
-            <Fade bottom cascade={!isMobile} duration={1200} delay={400*i}>
-              <h1 className={typography} style={{opacity: 0}}>
-                { r }
-              </h1>
-            </Fade>
-          </div>
-        )
-      }
-    </>
-  );
-}
-
 class IndexPage extends React.Component {
   bioCursorTagRef = React.createRef()
 
@@ -193,20 +174,14 @@ class IndexPage extends React.Component {
               </MobileView> */}
 
               <div className="absolute top-0 mt7-ns mt2 w-100">
-                {
-                  isMobile ?
-                    <h1 className={titleTypography}>
-                      Trained in code & self-taught in design, for 10 years building impactful 
-                        digital products for work and for love.
-                    </h1>
-                  : <AnimatedHeader
-                      typography={titleTypography} 
-                      rows={[
-                        'Trained in code & self-taught in',
-                        'design, for 10 years building impactful', 
-                        'digital products for work and for love.'
-                  ]}/> 
-                }
+                <Headline
+                  className={titleTypography}
+                  rows={[
+                    'Trained in code & self-taught in',
+                    'design, for 10 years building impactful',
+                    'digital products for work and for love.',
+                  ]}
+                />
                  
                  {/* Console log overlay placeholder */}
                  <div id="consoleLogOverlayContainer" className="source-code-pro">
@@ -240,9 +215,9 @@ class IndexPage extends React.Component {
           </HomeSection> */}
 
 
-          <HomeSection title="About me" fullScreen> 
+          <HomeSection title="About me" fullScreen className="entrance-rise"> 
             <div className="f1-ns f4 fw4 dark-gray measure lh-copy">
-              <Reveal effect="slideUp" duration={2000} big>
+              <Appear>
                   <p>
                     With the products I shipped, I impacted the lives of millions of people by{' '}
                     <Link to="/revolut-atm/" className="bio-project-link link" style={bioProjectStyle('#5A5EE9', 0)} data-title="Revolut's ATMs" data-color="#5A5EE9" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
@@ -285,9 +260,9 @@ class IndexPage extends React.Component {
                       {' '}urban cycling
                     </Link>.
                   </p>
-              </Reveal>
+              </Appear>
               <div ref={this.bioCursorTagRef} className="bio-cursor-tag" aria-hidden="true" />
-              <Reveal effect="slideUp" duration={2000} big>
+              <Appear>
                   <p>
                     In my free time, other than building stuff, I like{' '}
                     <Link to="/photography/" className="bio-project-link link" style={bioProjectStyle('#C46B45', 5)} data-title="Photography" data-color="#C46B45" onMouseEnter={this.showBioCursorTag} onMouseMove={this.moveBioCursorTag} onMouseLeave={this.hideBioCursorTag}>
@@ -317,7 +292,7 @@ class IndexPage extends React.Component {
                       {' '}pancakes
                     </a>.
                   </p>
-              </Reveal>
+              </Appear>
             </div>
           </HomeSection>
           

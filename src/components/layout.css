@@ -148,6 +148,60 @@ html {
 
 
 
+
+/* Entrance: first load of the homepage. Timing lives in entrance.js, which also
+   removes these classes from <html> once everything is in place. */
+
+@keyframes entranceFade {
+  from { opacity: 0; }
+}
+
+@keyframes entranceRise {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+}
+
+html.entrance:not(.entrance--playing) #header,
+html.entrance:not(.entrance--playing) .dot-grid,
+html.entrance:not(.entrance--playing) .entrance-rise,
+html.entrance .headline:not(.headline--revealed) {
+  opacity: 0;
+}
+
+html.entrance--playing #header,
+html.entrance--playing .dot-grid {
+  animation: entranceFade .8s ease-out calc(var(--entrance-end) - .3s) both;
+}
+
+html.entrance--playing .entrance-rise {
+  animation: entranceRise .8s ease-out var(--entrance-end) both;
+}
+
+.appear--waiting {
+  opacity: 0;
+}
+
+.appear--in {
+  animation: entranceRise .5s ease-out both;
+}
+
+/* The lines hug their text, because the attractor measures them to thin its ink */
+.headline__line {
+  display: block;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+@media (min-width: 64em) {
+  .headline__row {
+    display: block;
+    width: fit-content;
+  }
+}
+
+
 /* Styles */
 
 .layoutMaxWidth {
