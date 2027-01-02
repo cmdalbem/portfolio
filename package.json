@@ -5,6 +5,7 @@
   "author": "Cristiano Dalbem <cristiano.dalbem@gmail.com>",
   "dependencies": {
     "bluebird": "^3.7.2",
+    "dotenv": "^18.0.10",
     "gatsby": "^5.16.2",
     "gatsby-plugin-catch-links": "^5.16.1",
     "gatsby-plugin-dark-mode": "^1.1.2",

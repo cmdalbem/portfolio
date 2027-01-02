@@ -1,3 +1,10 @@
+require('dotenv').config()
+
+const isProd = process.env.NODE_ENV === 'production'
+const gaTrackingId = process.env.GATSBY_GA_TRACKING_ID
+const hotjarId = process.env.GATSBY_HOTJAR_ID
+const gtmId = process.env.GATSBY_GTM_ID
+
 module.exports = {
   siteMetadata: {
     title: 'Cristiano Dalbem — Design Engineer Portfolio',
@@ -25,10 +32,10 @@ module.exports = {
     //     fonts: [`Syne\:400`]
     //   },
     // },
-    {
+    isProd && gaTrackingId && {
       resolve: `gatsby-plugin-google-analytics`,
       options: {
-        trackingId: 'UA-19085664-5',
+        trackingId: gaTrackingId,
         // Puts tracking script in the head instead of the body
         head: true,
         // Setting this parameter is optional
@@ -43,10 +50,10 @@ module.exports = {
         siteSpeedSampleRate: 100,
       },
     },
-    {
+    isProd && hotjarId && {
       resolve: `gatsby-plugin-hotjar`,
       options: {
-        id: 1097552,
+        id: Number(hotjarId),
       },
     },
     {
@@ -113,16 +120,11 @@ module.exports = {
       },
     },
     'gatsby-plugin-catch-links',
-    {
+    isProd && gtmId && {
       resolve: "gatsby-plugin-google-tagmanager",
       options: {
-        id: "GTM-PXK99D4",
-  
-        // Include GTM in development.
-        //
-        // Defaults to false meaning GTM will only be loaded in production.
-        includeInDevelopment: false,
-  
+        id: gtmId,
+
         // datalayer to be set before GTM is loaded
         // should be an object or a function that is executed in the browser
         //
@@ -147,5 +149,5 @@ module.exports = {
         // selfHostedOrigin: "YOUR_SELF_HOSTED_ORIGIN",
       },
     },
-  ],
+  ].filter(Boolean),
 }
